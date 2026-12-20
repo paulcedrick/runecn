@@ -1,8 +1,8 @@
 /*
   What every reference page shares: shadcn's tokens, Tailwind's reset, the gallery's layout, and
-  Button, which other components' pages use. Commit and version: crates/runecn/src/theme.rs.
+  Button, which other components' pages use. Commit and version: crates/runecn/src/ui/theme.rs.
 */
-@font-face { font-family: Geist; src: url("../crates/runecn/assets/fonts/Geist[wght].ttf"); font-weight: 100 900; }
+@font-face { font-family: Geist; src: url("../crates/runecn/src/ui/geist/Geist.ttf"); font-weight: 100 900; }
 :root {
   --radius: 10px;
   --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);

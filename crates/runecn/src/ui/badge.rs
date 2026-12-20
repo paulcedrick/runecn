@@ -5,7 +5,7 @@
 use rune::{Color, El, Icon, icon, row, text};
 use rune_kit_core::{Kit, State};
 
-use crate::theme::{MEDIUM, TEXT_XS, TRANSITION, Tokens, fade, underline_on_hover, weight};
+use super::theme::{MEDIUM, TEXT_XS, TRANSITION, Tokens, fade, underline_on_hover, weight};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BadgeVariant {
@@ -20,7 +20,7 @@ pub enum BadgeVariant {
     Link,
 }
 
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::badge::{Badge, BadgeVariant}};
 /// let k = theme::kit(false);
 /// Badge::new("Beta").variant(BadgeVariant::Secondary).build(&k);

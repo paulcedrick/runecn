@@ -5,7 +5,7 @@
 use rune::{Color, El, Icon, LoopSpec, icon};
 use rune_kit_core::Kit;
 
-use crate::theme::Tokens;
+use super::theme::Tokens;
 
 /// Lucide's `loader-circle` (1.94.0, ISC licence, <https://lucide.dev/license>).
 static LOADER: Icon = Icon::svg(
@@ -16,7 +16,7 @@ static LOADER: Icon = Icon::svg(
 /// Work going on. It keeps turning under reduced motion, as shadcn's does: standing still, it would
 /// look stuck.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::spinner::Spinner};
 /// let k = theme::kit(false);
 /// Spinner::new().size(24.0).build(&k);

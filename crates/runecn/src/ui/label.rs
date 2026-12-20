@@ -5,12 +5,12 @@
 use rune::{El, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{MEDIUM, TEXT_SM, Tokens, weight};
+use super::theme::{MEDIUM, TEXT_SM, Tokens, weight};
 
 /// The name of a form control. To tie the two together for screen readers, key the label and pass
 /// the same key to the control's `labelled_by`.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::label::Label};
 /// let k = theme::kit(false);
 /// Label::new("Email").build(&k).key("email-label");

@@ -5,7 +5,7 @@
 use rune::{Beat, Easing, El, LoopSpec, Sequence, el};
 use rune_kit_core::Kit;
 
-use crate::theme::Tokens;
+use super::theme::Tokens;
 
 /// Tailwind's `animate-pulse`.
 const EASE: Easing = Easing::cubic(0.4, 0.0, 0.6, 1.0);
@@ -18,7 +18,7 @@ const PULSE: &[Beat] = &[
 /// A pulsing stand-in for something still loading. Size it, and round it for a circle, after
 /// `build`. It holds still when the system asks for reduced motion.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::skeleton::Skeleton};
 /// let k = theme::kit(false);
 /// Skeleton::new().build(&k).size(250.0, 16.0);

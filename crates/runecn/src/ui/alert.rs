@@ -5,7 +5,7 @@
 use rune::{El, Icon, col, el, icon, row, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{MEDIUM, TEXT_SM, Tokens, fade, weight};
+use super::theme::{MEDIUM, TEXT_SM, Tokens, fade, weight};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AlertVariant {
@@ -16,7 +16,7 @@ pub enum AlertVariant {
 
 /// A message in the page. Screen readers announce it as soon as it appears.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::alert::{Alert, AlertVariant}};
 /// let k = theme::kit(false);
 /// Alert::new()

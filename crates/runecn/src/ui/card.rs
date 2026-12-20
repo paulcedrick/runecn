@@ -5,7 +5,7 @@
 use rune::{El, TextStyle, col, row, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{MEDIUM, TEXT_BASE, TEXT_SM, Tokens, fade, weight};
+use super::theme::{MEDIUM, TEXT_BASE, TEXT_SM, Tokens, fade, weight};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CardSize {
@@ -71,7 +71,7 @@ impl CardHeader {
 /// The parts stack in shadcn's order whichever order they are set in: image, header, content,
 /// footer. Size the card itself after `build`.
 ///
-/// ```
+/// ```ignore
 /// # use rune::text;
 /// # use runecn::{theme, ui::{button::Button, card::{Card, CardHeader}}};
 /// let k = theme::kit(false);

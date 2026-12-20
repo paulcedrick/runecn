@@ -75,8 +75,8 @@ fn main() {
     rune::run(AppSpec::<State> {
         scenes: pages::SCENES,
         setup: Some(State::setup),
-        fonts: runecn::FONTS,
-        families: runecn::FAMILIES,
+        fonts: runecn::ui::geist::FONTS,
+        families: runecn::ui::geist::FAMILIES,
         ..AppSpec::new("runecn", (880.0, 720.0), State::new, view::view)
     });
 }

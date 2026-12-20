@@ -50,8 +50,9 @@ Button::icon(&ARROW_UP, "Submit").variant(ButtonVariant::Outline).build(&k);
 
 | Path | Holds |
 | --- | --- |
-| `crates/runecn/src/theme.rs` | shadcn's tokens, and the Rune `Kit` made from them |
 | `crates/runecn/src/ui/` | One file per component |
+| `crates/runecn/src/ui/theme.rs` | shadcn's tokens, and the Rune `Kit` made from them |
+| `crates/runecn/src/ui/geist.rs` | The Geist font |
 | `gallery/` | An app showing the theme and every component |
 | `reference/` | shadcn's own CSS for each component as a web page, and a script to compare against it |
 
@@ -95,7 +96,7 @@ then the difference. Set `CHROMIUM` if Chromium or Chrome isn't on your `PATH`.
 
 The design, and the values in the theme and components, come from
 [shadcn/ui](https://github.com/shadcn-ui/ui), under the MIT License. The Geist font is under the SIL
-Open Font License (`crates/runecn/assets/fonts/Geist-OFL.txt`). The gallery's icons are from
+Open Font License (`crates/runecn/src/ui/geist/OFL.txt`). The gallery's icons are from
 [Lucide](https://lucide.dev), under the ISC License.
 
 runecn is not affiliated with shadcn/ui or Rune.

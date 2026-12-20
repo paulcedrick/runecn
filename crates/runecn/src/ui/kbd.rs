@@ -5,7 +5,7 @@
 use rune::{El, Icon, icon, row, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{MEDIUM, TEXT_XS, Tokens, weight};
+use super::theme::{MEDIUM, TEXT_XS, Tokens, weight};
 
 enum Cap {
     Text(String),
@@ -14,7 +14,7 @@ enum Cap {
 
 /// One key, or a shortcut written out.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::kbd::{Kbd, KbdGroup}};
 /// let k = theme::kit(false);
 /// KbdGroup::new([Kbd::new("Ctrl"), Kbd::new("K")]).build(&k);

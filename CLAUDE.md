@@ -14,12 +14,14 @@ from there. Write each component to be read and edited by a stranger.
 2. Write `crates/runecn/src/ui/<name>.rs` and add it to `ui/mod.rs`.
    - Behaviour comes from `rune-headless`; paint is written here. Don't wrap `rune-kit` components
      (`docs/parity.md` says why).
-   - One file, depending only on Rune and `crate::theme`. Use another component only where shadcn's
-     source imports it.
-   - Read colours from `k.ext::<Tokens>()`. If a value is missing from `theme.rs`, add it under
+   - One file, depending only on Rune and `super::theme`. Use another component only where shadcn's
+     source imports it, through `super::` too. Nothing in `ui/` may reach outside the folder: it gets
+     copied into apps as it is.
+   - Read colours from `k.ext::<Tokens>()`. If a value is missing from `ui/theme.rs`, add it under
      shadcn's name.
    - Same variant and size names as shadcn. Builder shape: `Name::new(..).option(..).build(&k)`, as
      in `rune-kit`.
+   - Mark doc examples `ignore`. They name `runecn`, which an app they are copied into doesn't have.
    - Interactive components take `.state(State)` to force one look, so the gallery can show them all.
 3. Add a page to `gallery/src/pages.rs`. Its `pages!` list makes the `<name>-light` and
    `<name>-dark` scenes.
