@@ -7,7 +7,7 @@ mod icons;
 mod pages;
 mod view;
 
-use rune::{AppSpec, Image, ImageCache, Waker};
+use rune::{AppSpec, Image, ImageCache, TextEdit, Waker};
 
 pub struct State {
     /// A name from `pages::PAGES`.
@@ -15,6 +15,16 @@ pub struct State {
     /// `None` follows the system.
     pub dark: Option<bool>,
     pub presses: u32,
+    pub project: TextEdit,
+    pub submitted: String,
+    /// The open dialog, by its trigger's key.
+    pub dialog: Option<&'static str>,
+    pub name: TextEdit,
+    pub username: TextEdit,
+    /// The open select, by its key.
+    pub select: Option<&'static str>,
+    pub fruit: Option<String>,
+    pub timezone: Option<String>,
     images: Option<Images>,
     /// Drawing one scene to a file, so its pictures have to be ready.
     scene: bool,
@@ -26,6 +36,14 @@ impl State {
             page: "button",
             dark: None,
             presses: 0,
+            project: TextEdit::default(),
+            submitted: String::new(),
+            dialog: None,
+            name: TextEdit::new("Ada Lovelace"),
+            username: TextEdit::new("@ada"),
+            select: None,
+            fruit: Some("blueberry".into()),
+            timezone: Some("eat".into()),
             images: None,
             scene: false,
         }
@@ -33,6 +51,12 @@ impl State {
 
     fn show(&mut self, page: &'static str, dark: bool) {
         (self.page, self.dark, self.scene) = (page, Some(dark), true);
+        match page {
+            "dialog" => self.dialog = Some("edit-profile"),
+            "select" => self.select = Some("fruit"),
+            "select-scroll" => self.select = Some("timezone"),
+            _ => {}
+        }
     }
 
     /// Runs after `show`.

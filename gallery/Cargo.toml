@@ -10,6 +10,7 @@ hot = ["rune/hot"]
 
 [dependencies]
 rune.workspace = true
+rune-headless.workspace = true
 rune-kit-core.workspace = true
 runecn.workspace = true
 

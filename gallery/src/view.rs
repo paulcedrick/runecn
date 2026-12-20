@@ -12,7 +12,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let k = theme::kit(dark);
     let t = k.ext::<Tokens>();
     let page = PAGES.iter().find(|p| p.name == s.page).unwrap();
-    row()
+    let mut layer = Vec::new();
+    let body = (page.view)(s, &k, &mut layer);
+    let window = row()
         .w_full()
         .h_full()
         .fill(t.background)
@@ -26,8 +28,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .scroll(Default::default())
                 .padding(32.0)
                 .gap(32.0)
-                .child((page.view)(s, &k)),
-        )
+                .child(body),
+        );
+    rune_headless::root(window, layer)
 }
 
 fn sidebar(current: &str, dark: bool, k: &Kit) -> El {

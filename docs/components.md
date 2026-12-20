@@ -24,12 +24,14 @@ take it from the kit's source.
 | [x] Avatar | none | none (an image with a fallback) |
 | [x] Aspect Ratio | looks only | `AspectRatio` is a media viewer type, not a component |
 | [x] Empty | looks only | none |
+| [x] Input | `TextField` | `TextInput` |
+| [x] Dialog | `Dialog` | `Dialog` |
+| [x] Select | `Select` | `Select` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
-| [ ] Input | `TextField` | `TextInput` |
 | [ ] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
 | [ ] Field | `FieldGroup` | `Field` |
 | [ ] Checkbox | `Checkbox` | `Checkbox` |
@@ -53,11 +55,11 @@ take it from the kit's source.
 
 ## 3. Overlays
 
-Dialog first: it settles the backdrop, layering, and enter and exit motion for the rest.
+Dialog came first: it settled the backdrop, layering, and enter and exit motion for the rest.
+[What it taught us](parity.md#does-it-hold-up-for-overlays).
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
-| [ ] Dialog | `Dialog` | `Dialog` |
 | [ ] Alert Dialog | `AlertDialog` | none |
 | [ ] Sheet | `Dialog`; `DrawerState` adds swiping, left and right only | `Drawer` |
 | [ ] Drawer | `SheetState` (bottom, with drag and detents), `DrawerState` (left, right) | `Sheet`, `Drawer` |
@@ -66,7 +68,6 @@ Dialog first: it settles the backdrop, layering, and enter and exit motion for t
 | [ ] Hover Card | `HoverCard` | `HoverCard` |
 | [ ] Dropdown Menu | `Menu` | `Menu` |
 | [ ] Context Menu | `Menu` | `context_menu` |
-| [ ] Select | `Select` | `Select` |
 | [ ] Combobox | `Combobox` | `Combobox` |
 | [ ] Command | `Combobox` covers filtering and keys | `PopupList` |
 | [ ] Toast | `Toast`, `ToastRegion` | `Toast`, `ToastRegion` |

@@ -1,7 +1,7 @@
 //! One page per component, and the theme's. `reference/<name>.html` is laid out like each, so the
 //! two can be compared.
 
-use rune::{Color, El, Shadow, TextStyle, col, el, row, text};
+use rune::{Color, El, Shadow, TextEdit, TextStyle, col, el, row, text};
 use rune_kit_core::{Kit, State as Look};
 use runecn::theme::{self, MEDIUM, SEMIBOLD, Tokens, shadow, weight};
 use runecn::ui::alert::{Alert, AlertVariant};
@@ -10,9 +10,12 @@ use runecn::ui::avatar::{Avatar, AvatarBadge, AvatarGroup, AvatarSize};
 use runecn::ui::badge::{Badge, BadgeVariant};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 use runecn::ui::card::{Card, CardHeader, CardSize};
+use runecn::ui::dialog::{Dialog, DialogFooter, DialogHeader};
 use runecn::ui::empty::Empty;
+use runecn::ui::input::Input;
 use runecn::ui::kbd::{Kbd, KbdGroup};
 use runecn::ui::label::Label;
+use runecn::ui::select::{Select, SelectGroup, SelectItem, SelectSize};
 use runecn::ui::separator::Separator;
 use runecn::ui::skeleton::Skeleton;
 use runecn::ui::spinner::Spinner;
@@ -23,7 +26,8 @@ use crate::{State, icons};
 pub struct Page {
     pub name: &'static str,
     pub title: &'static str,
-    pub view: fn(&State, &Kit) -> El,
+    /// The last argument takes what floats above the page.
+    pub view: fn(&State, &Kit, &mut Vec<El>) -> El,
 }
 
 macro_rules! pages {
@@ -50,6 +54,10 @@ pages! {
     "avatar", "Avatar", avatar;
     "aspect-ratio", "Aspect Ratio", aspect_ratio;
     "empty", "Empty", empty;
+    "input", "Input", input;
+    "dialog", "Dialog", dialog;
+    "select", "Select", select;
+    "select-scroll", "Select, scrolling", select_scroll;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [
@@ -76,7 +84,7 @@ const STATES: [(&str, Look); 5] = [
     ("disabled", Look::Disabled),
 ];
 
-pub fn button(s: &State, k: &Kit) -> El {
+pub fn button(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let states = col().gap(16.0).children(STATES.map(|(name, look)| {
         row()
             .gap(16.0)
@@ -122,7 +130,7 @@ pub fn button(s: &State, k: &Kit) -> El {
         .child(section("Live", live, k))
 }
 
-fn badge(_: &State, k: &Kit) -> El {
+fn badge(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let variants = [
         ("Default", BadgeVariant::Default),
         ("Secondary", BadgeVariant::Secondary),
@@ -155,7 +163,7 @@ fn badge(_: &State, k: &Kit) -> El {
         .child(section("With an icon", icons, k))
 }
 
-fn separator(_: &State, k: &Kit) -> El {
+fn separator(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let line = |s: &str| text(s).font(theme::TEXT_SM).color(t.foreground);
     let horizontal = col()
@@ -179,7 +187,7 @@ fn separator(_: &State, k: &Kit) -> El {
         .child(section("Vertical", vertical, k))
 }
 
-fn label(_: &State, k: &Kit) -> El {
+fn label(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     col()
         .gap(32.0)
         .child(section("Label", Label::new("Email address").build(k), k))
@@ -190,7 +198,7 @@ fn label(_: &State, k: &Kit) -> El {
         ))
 }
 
-fn kbd(_: &State, k: &Kit) -> El {
+fn kbd(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let keys = row().gap(16.0).children([
         Kbd::new("K").build(k),
         Kbd::new("Esc").build(k),
@@ -204,7 +212,7 @@ fn kbd(_: &State, k: &Kit) -> El {
         .child(section("Group", group, k))
 }
 
-fn card(s: &State, k: &Kit) -> El {
+fn card(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let body = |s: &str| text(s).font(theme::TEXT_SM).color(t.card_foreground).wrap();
     let plan = Card::new()
@@ -254,7 +262,7 @@ fn card(s: &State, k: &Kit) -> El {
         .child(section("With an image", meetup.build(k).w(312.0), k))
 }
 
-fn alert(_: &State, k: &Kit) -> El {
+fn alert(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let alerts = [
         Alert::new()
             .icon(&icons::CIRCLE_CHECK)
@@ -283,7 +291,7 @@ fn alert(_: &State, k: &Kit) -> El {
     section("Alerts", alerts, k)
 }
 
-fn skeleton(_: &State, k: &Kit) -> El {
+fn skeleton(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let bar = |w: f32| Skeleton::new().build(k).size(w, 16.0);
     let person = row()
         .gap(16.0)
@@ -301,7 +309,7 @@ fn skeleton(_: &State, k: &Kit) -> El {
         .child(section("A card", card, k))
 }
 
-fn spinner(_: &State, k: &Kit) -> El {
+fn spinner(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let sizes = row()
         .gap(24.0)
         .items_center()
@@ -309,7 +317,7 @@ fn spinner(_: &State, k: &Kit) -> El {
     section("Sizes", sizes, k)
 }
 
-fn avatar(s: &State, k: &Kit) -> El {
+fn avatar(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let sizes = [AvatarSize::Sm, AvatarSize::Default, AvatarSize::Lg];
     let faces = &s.images().faces;
     let people = || {
@@ -366,7 +374,7 @@ fn avatar(s: &State, k: &Kit) -> El {
         ))
 }
 
-fn aspect_ratio(s: &State, k: &Kit) -> El {
+fn aspect_ratio(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let picture = |ratio: f32, width: f32| {
         let cover = el()
@@ -383,7 +391,7 @@ fn aspect_ratio(s: &State, k: &Kit) -> El {
     section("16:9, 1:1 and 9:16", row, k)
 }
 
-fn empty(s: &State, k: &Kit) -> El {
+fn empty(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let projects = Empty::new("No projects yet")
         .icon(&icons::FOLDER_CODE)
         .description(
@@ -415,7 +423,118 @@ fn empty(s: &State, k: &Kit) -> El {
         .child(section("Outlined, with an avatar", offline.build(k), k))
 }
 
-pub fn theme(_: &State, k: &Kit) -> El {
+fn input(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let looks = [
+        ("rest", Look::Rest, false),
+        ("focus", Look::Focus, false),
+        ("disabled", Look::Disabled, false),
+        ("invalid", Look::Rest, true),
+    ];
+    let states = looks.map(|(name, look, invalid)| {
+        let fields = ["", "ada@example.com"].map(|value| {
+            Input::new(&TextEdit::new(value))
+                .placeholder("you@example.com")
+                .label("Email")
+                .state(look)
+                .invalid(invalid)
+                .build(k)
+                .w(240.0)
+        });
+        captioned(name, fields, k)
+    });
+    let named = col()
+        .w(320.0)
+        .gap(8.0)
+        .child(Label::new("Project name").build(k).key("project-label"))
+        .child(
+            Input::new(&s.project)
+                .placeholder("Type one and press Enter")
+                .labelled_by("project-label")
+                .on_edit(|s: &mut State| &mut s.project)
+                .on_submit(|s: &mut State, _| s.submitted = s.project.text.clone())
+                .build(k)
+                .key("project"),
+        )
+        .child(caption(&format!("Submitted: {}", s.submitted), k));
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("Live", named, k))
+}
+
+fn dialog(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let t = k.ext::<Tokens>();
+    let trigger = |name: &'static str, label: &str| {
+        let button = Button::new(label)
+            .variant(ButtonVariant::Outline)
+            .on_press(move |s: &mut State| s.dialog = Some(name))
+            .build(k)
+            .key(name);
+        Dialog::trigger(button, s.dialog == Some(name))
+    };
+    let close = |s: &mut State| s.dialog = None;
+    let new = |name: &'static str| {
+        Dialog::new(format!("{name}-panel"))
+            .open(s.dialog == Some(name))
+            .on_close(close)
+    };
+    let body = |s: &str| text(s).font(theme::TEXT_SM).color(t.popover_foreground);
+
+    let name = Input::new(&s.name)
+        .labelled_by("name-label")
+        .on_edit(|s: &mut State| &mut s.name)
+        .build(k);
+    let username = Input::new(&s.username)
+        .labelled_by("username-label")
+        .on_edit(|s: &mut State| &mut s.username)
+        .build(k);
+    let field = |key: &str, label: &str, input: El| {
+        col()
+            .gap(12.0)
+            .child(Label::new(label).build(k).key(format!("{key}-label")))
+            .child(input.key(key))
+    };
+    new("edit-profile")
+        .header(
+            DialogHeader::new("Edit profile")
+                .description("Make changes to your profile here. Click save when you're done."),
+        )
+        .content(field("name", "Name", name))
+        .content(field("username", "Username", username))
+        .footer(
+            DialogFooter::new()
+                .child(
+                    Button::new("Cancel")
+                        .variant(ButtonVariant::Outline)
+                        .on_press(close)
+                        .build(k),
+                )
+                .child(Button::new("Save changes").on_press(close).build(k)),
+        )
+        .build(k, layer);
+    new("close-in-footer")
+        .header(
+            DialogHeader::new("No cross in the corner")
+                .description("The footer has the close button instead."),
+        )
+        .show_close_button(false)
+        .content(body("Escape and a press outside close it too."))
+        .footer(DialogFooter::new().show_close_button(true))
+        .build(k, layer);
+    new("no-footer")
+        .header(DialogHeader::new("Only a header"))
+        .content(body("A footer is optional.").wrap())
+        .build(k, layer);
+
+    let triggers = row()
+        .gap(16.0)
+        .child(trigger("edit-profile", "Edit profile"))
+        .child(trigger("close-in-footer", "Close in the footer"))
+        .child(trigger("no-footer", "No footer"));
+    section("Open one", triggers, k)
+}
+
+pub fn theme(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let colors: [(&str, Color); 19] = [
         ("background", t.background),
@@ -508,4 +627,135 @@ pub fn theme(_: &State, k: &Kit) -> El {
         .child(section("Radius", radii, k))
         .child(section("Shadow", shadows, k))
         .child(section("Type", types, k))
+}
+
+fn items(items: &[(&str, &str)]) -> SelectGroup {
+    let items = items
+        .iter()
+        .map(|(value, label)| SelectItem::new(*value, *label));
+    SelectGroup::new().items(items)
+}
+
+fn select(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let mut states = col().gap(16.0);
+    for (name, look) in [
+        ("Rest", Look::Rest),
+        ("Hover", Look::Hover),
+        ("Focus", Look::Focus),
+        ("Disabled", Look::Disabled),
+        ("Invalid", Look::Rest),
+    ] {
+        let mut cell = |part: &str, value, size| {
+            Select::new(format!("{name}-{part}"))
+                .label("Fruit")
+                .placeholder("Select a fruit")
+                .value(value)
+                .group(items(&[("apple", "Apple")]))
+                .size(size)
+                .invalid(name == "Invalid")
+                .state(look)
+                .build(k, layer)
+                .w(144.0)
+        };
+        let cells = [
+            cell("empty", None, SelectSize::Default),
+            cell("chosen", Some("apple"), SelectSize::Default),
+            cell("small", Some("apple"), SelectSize::Sm),
+        ];
+        states = states.child(captioned(name, cells, k));
+    }
+
+    let fruit = Select::new("fruit")
+        .label("Fruit")
+        .placeholder("Select a fruit")
+        .value(s.fruit.as_deref())
+        .on_value_change(|s: &mut State, value| s.fruit = Some(value.to_owned()))
+        .open(s.select == Some("fruit"))
+        .on_open_change(|s: &mut State, open| s.select = open.then_some("fruit"))
+        .group(
+            items(&[
+                ("apple", "Apple"),
+                ("banana", "Banana"),
+                ("blueberry", "Blueberry"),
+            ])
+            .label("Fruits")
+            .item(SelectItem::new("grapes", "Grapes").disabled(true)),
+        )
+        .separator()
+        .group(items(&[("carrot", "Carrot"), ("leek", "Leek")]).label("Vegetables"))
+        .build(k, layer);
+    col()
+        .gap(32.0)
+        .child(section("States", states, k))
+        .child(section("Open it", row().pt(64.0).child(fruit.w(192.0)), k))
+}
+
+const TIMEZONES: [(&str, &[(&str, &str)]); 5] = [
+    (
+        "North America",
+        &[
+            ("est", "Eastern Standard Time"),
+            ("cst", "Central Standard Time"),
+            ("mst", "Mountain Standard Time"),
+            ("pst", "Pacific Standard Time"),
+            ("akst", "Alaska Standard Time"),
+            ("hst", "Hawaii Standard Time"),
+        ],
+    ),
+    (
+        "Europe & Africa",
+        &[
+            ("gmt", "Greenwich Mean Time"),
+            ("cet", "Central European Time"),
+            ("eet", "Eastern European Time"),
+            ("west", "Western European Summer Time"),
+            ("cat", "Central Africa Time"),
+            ("eat", "East Africa Time"),
+        ],
+    ),
+    (
+        "Asia",
+        &[
+            ("msk", "Moscow Time"),
+            ("ist", "India Standard Time"),
+            ("cst_china", "China Standard Time"),
+            ("jst", "Japan Standard Time"),
+            ("kst", "Korea Standard Time"),
+            ("ist_indonesia", "Indonesia Central Standard Time"),
+        ],
+    ),
+    (
+        "Australia & Pacific",
+        &[
+            ("awst", "Australian Western Standard Time"),
+            ("acst", "Australian Central Standard Time"),
+            ("aest", "Australian Eastern Standard Time"),
+            ("nzst", "New Zealand Standard Time"),
+            ("fjt", "Fiji Time"),
+        ],
+    ),
+    (
+        "South America",
+        &[
+            ("art", "Argentina Time"),
+            ("bot", "Bolivia Time"),
+            ("brt", "Brasilia Time"),
+            ("clt", "Chile Standard Time"),
+        ],
+    ),
+];
+
+fn select_scroll(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let mut timezone = Select::new("timezone")
+        .label("Timezone")
+        .placeholder("Select a timezone")
+        .value(s.timezone.as_deref())
+        .on_value_change(|s: &mut State, value| s.timezone = Some(value.to_owned()))
+        .open(s.select == Some("timezone"))
+        .on_open_change(|s: &mut State, open| s.select = open.then_some("timezone"));
+    for (region, zones) in TIMEZONES {
+        timezone = timezone.group(items(zones).label(region));
+    }
+    let timezone = timezone.build(k, layer).w(288.0);
+    section("A long list", row().pt(224.0).child(timezone), k)
 }

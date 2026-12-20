@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  shadcn's Input in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Input reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.input { width: 240px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const states = { rest: "", focus: "", disabled: "disabled", invalid: "aria-invalid=true" }
+page(
+  section("States", Object.entries(states).map(([name, attrs]) => row(name, ["", "ada@example.com"].map((value) =>
+    `<input class="input ${name}" ${attrs} placeholder="you@example.com" value="${value}">`))).join("")),
+)
+</script>

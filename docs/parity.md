@@ -61,10 +61,77 @@ from its source, not compared frame by frame.
 Left out for now:
 
 - `render`, which turns a Badge into a link or a button, and `aria-invalid` on it.
-- Clicking a Label to focus its control. It comes with Field.
+- Pressing a Label to focus its control. It comes with Field.
 - A Spinner inside a Button or a Badge, and a Kbd inside a Tooltip.
 - Underlined links inside Alert and Empty text.
 - A border under a Card's header, which shadcn pads for when you add one.
+
+## Input
+
+Every box edge and ring lands on the same device pixel, at rest, focused, disabled and invalid. Flat
+areas are at most 1 apart out of 255, and no pixel more than 64, on glyph edges.
+
+| Difference | Why |
+| --- | --- |
+| The focus border and ring appear at once; shadcn fades them in over 150 ms | Rune's `focus_within_ring`, which draws both, has no transition. |
+| The caret and the selected text's background are Rune's | shadcn leaves them to the browser, and each browser differs. |
+| The text stays 14 points in a narrow window | shadcn uses 16 below 768 pixels, to stop phones zooming in on the field. |
+
+A press on the field shows the focus look, as browsers do for text fields; on Button only the keyboard
+does.
+
+Left out:
+
+- `type="file"` and its styles: a native app opens a file dialog from a Button.
+- Other `type`s. `.secure(true)` is `type="password"`; the rest only change what browsers check, or
+  which keyboard a phone shows.
+- Pressing a Label to focus its Input. It comes with Field. `.labelled_by(..)` already gives the Input
+  its Label's name.
+
+## Dialog
+
+The comparison has the dialog open over the gallery's page. Every box edge lands on the same device
+pixel, and inside the panel flat areas are at most 1 apart out of 255. The blurred page behind is at
+most 4 apart where it is flat. Opening and closing use shadcn's 100 ms and CSS's `ease`; a test checks
+that both are under way at 50 ms and over just after 100.
+
+| Difference | Why |
+| --- | --- |
+| The blur behind is very slightly different around text | Two approximations of the same 4 point blur. |
+| The footer's buttons are always in a row | shadcn stacks them in windows under 640 points. Set your own layout with one `.child(..)` if yours gets that narrow. |
+| A text field takes focus on opening before an earlier button does | Rune's modals look for a field first, Base UI for the first control of any kind. `.autofocus()` on the one you want overrides it. |
+
+Left out:
+
+- Underlined links inside the description, as in Alert and Empty.
+- Opening and closing itself. shadcn's Dialog can hold its own open state; here the app always does.
+  See below.
+- `DialogClose` as a part of its own: any Button whose handler closes the dialog does the same.
+
+## Select
+
+Every box edge lands on the same device pixel, for the trigger in each state and for two open lists, a
+short one and one that has to scroll. Flat areas are at most 1 apart out of 255, and no pixel more than
+73, on glyph edges.
+
+Where the list goes was worked out from Base UI's source and from tests here. It has not been compared
+with the live library in a browser.
+
+| Difference | Why |
+| --- | --- |
+| A list cut off by the window keeps its height as it scrolls | Base UI's grows until it fills the window. |
+| Resizing the window refits the open list | Base UI closes it. |
+| The arrow keys skip disabled items | Base UI stops on them, but won't choose them. Rune's lists skip them. |
+| A label too long for the list ends in "…" | shadcn cuts it off mid-letter. |
+| The focus border and ring appear at once | As on Input and Button. |
+
+Left out:
+
+- Typing on the closed trigger to change the value. Open the list first.
+- Icons and other content inside an item: an item is its label.
+- Choosing several items.
+- `SelectContent`'s `side` and `align`. `.align_item_with_trigger(false)` is there; the list then goes
+  below the trigger, or above it where there is no room.
 
 ## Built on `rune-headless`, not `rune-kit`
 
@@ -92,8 +159,54 @@ adds the role, name, Enter and Space, focus, and disabled handling. That is the 
 Base UI, and `rune-kit`'s Button is built on the same thing. It also suits copying source into an
 app: `button.rs` is one file that depends on the theme and on Rune.
 
-The cost is more code per component: about 336 lines for Button. It will be highest for the
-overlays, where the kit does a lot of layout. Dialog is the next one to test this on.
+The cost is more code per component: about 336 lines for Button.
+
+### Does it hold up for overlays?
+
+Yes. Dialog was the test, and it needed less of our own code than Button did.
+
+| | Comes from |
+| --- | --- |
+| Role, name and description for screen readers | `rune-headless` |
+| Closing on Escape and on a press outside | `rune-headless`, through Rune's `El::modal` |
+| Keeping Tab inside, and the page behind out of reach | Rune's `El::modal` |
+| Focus on opening, and back to the trigger on closing | Rune's `El::modal` |
+| Playing the exit after the app has dropped the dialog | Rune |
+| The panel, header, footer, close buttons, backdrop, sizes and timing | `dialog.rs` |
+
+`dialog.rs` is 281 lines, about a quarter of them comments and blanks. None of it handles focus or keys,
+except one call, `.preserve_focus_on_press(true)`, that keeps focus where it is when you press an empty
+part of the panel. `rune-kit`'s Dialog is about 1,200 lines with its documentation; it can also be dragged and
+resized.
+
+What an app writes for one dialog:
+
+1. A `bool` in its state.
+2. `.on_press(..)` on the trigger, to set it.
+3. `.open(..)` and `.on_close(..)` on the Dialog, to read and clear it.
+4. Once per window, not per dialog: `let mut layer = Vec::new()`, and
+   `rune_headless::root(page, layer)` around the page.
+
+shadcn needs none of these four for a simple dialog, because React components hold state and portal
+themselves. `rune-kit` asks for the same four: they come from Rune's model, where a view is a function of
+the app's state, not from building on `rune-headless`.
+
+Select holds up too, though it is longer, at 659 lines. Opening, moving through the list, finding an
+item by typing, closing, and handing focus back all come from `rune-headless` and Rune. What we wrote
+beyond paint is what neither has: laying the chosen item over the trigger, and the two scroll buttons.
+
+Five things to know when writing the next overlay:
+
+- Put the transition on the outermost element you hand over. Rune plays an exit only there, and an
+  ancestor's default fade hides a child's own.
+- `Transition::none()` shows only that element at once, and what is in it still fades in. Add
+  `.mount_whole()`.
+- Don't paint from `TextEdit::focused`, or any other focus held in the app's state. Rune moves focus
+  when an overlay opens without rebuilding the view, so it is a step behind. Use the `focus_*` styles.
+- Focus rings follow the browser's rules without help: after a press, a dialog that opens on a field
+  shows the field's ring, and one that opens on a button shows none until a key is used.
+- `memo::window_layout(key)` says where the trigger is while the view is being built. It is `None` the
+  first time, and Rune builds the view again once it knows.
 
 `theme::kit` still fills in Rune's `Kit`, so an app can use a `rune-kit` component we haven't
 rebuilt and have it look at home. Only Button has been looked at that way.

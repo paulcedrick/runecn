@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  shadcn's Select with more than fits in the window, open on a page laid out like the gallery's so
+  the two can be diffed. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Select reference, scrolling</title>
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="select.css">
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script src="select.js"></script>
+<script>
+const zones = {
+  "North America": [
+    "Eastern Standard Time",
+    "Central Standard Time",
+    "Mountain Standard Time",
+    "Pacific Standard Time",
+    "Alaska Standard Time",
+    "Hawaii Standard Time",
+  ],
+  "Europe & Africa": [
+    "Greenwich Mean Time",
+    "Central European Time",
+    "Eastern European Time",
+    "Western European Summer Time",
+    "Central Africa Time",
+    "East Africa Time",
+  ],
+  "Asia": [
+    "Moscow Time",
+    "India Standard Time",
+    "China Standard Time",
+    "Japan Standard Time",
+    "Korea Standard Time",
+    "Indonesia Central Standard Time",
+  ],
+  "Australia & Pacific": [
+    "Australian Western Standard Time",
+    "Australian Central Standard Time",
+    "Australian Eastern Standard Time",
+    "New Zealand Standard Time",
+    "Fiji Time",
+  ],
+  "South America": [
+    "Argentina Time",
+    "Bolivia Time",
+    "Brasilia Time",
+    "Chile Standard Time",
+  ],
+}
+const chosen = "East Africa Time"
+page(section("A long list", `<div class="row" style="padding-top: 224px">${trigger(chosen, "open", "", 288)}</div>`))
+document.fonts.ready.then(() => openOver(
+  document.querySelector(".open"),
+  Object.entries(zones).map(([label, items]) => group(label, items, chosen)).join(""),
+))
+</script>
