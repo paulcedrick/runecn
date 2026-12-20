@@ -68,6 +68,7 @@ pages! {
     "progress", "Progress", form_pages::progress;
     "button-group", "Button Group", form_pages::button_group;
     "input-group", "Input Group", form_pages::input_group;
+    "field", "Field", form_pages::field;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

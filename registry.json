@@ -251,6 +251,34 @@
       }
     },
     {
+      "name": "field",
+      "type": "registry:item",
+      "title": "Field",
+      "registryDependencies": [
+        "paulcedrick/runecn/label",
+        "paulcedrick/runecn/separator",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/field.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/field.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "geist",
       "type": "registry:item",
       "title": "Geist, the font of shadcn's Nova style",

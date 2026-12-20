@@ -9,7 +9,7 @@ The pages in `reference/` are written by hand from shadcn's source at the pinned
 Tailwind classes worked out to plain CSS. They are not the output of the shadcn CLI, and have not been
 checked against the live docs pages.
 
-## All twelve components
+## Button and the simple components
 
 Measured over every pixel of each page, light and dark, except the gallery's sidebar and its "Live"
 button, which the reference pages leave out:
@@ -40,7 +40,8 @@ Matches, in light and dark, for all six variants and four sizes:
 
 ### Left out for now
 
-- `aria-invalid` and `aria-expanded` looks: they come with Field and the menus.
+- `aria-invalid` and `aria-expanded` looks. No form control here needs the first, since each has its own
+  `invalid`; the second comes with the menus.
 - `render`, shadcn's way to turn a button into a link. Rune's `headless::Button` is always a button.
 - Right-to-left layout hasn't been tested.
 
@@ -214,6 +215,30 @@ up to 146.
 `InputGroupInput` and `InputGroupTextarea` are an ordinary `Input` and `Textarea` handed to
 `InputGroup::input(..)` and `InputGroup::textarea(..)`. `InputGroupText` is `.text(..)` on an addon. As in
 shadcn, a disabled button fades the whole group.
+
+## Field
+
+Every label, line of help, error, border and ring lands on the same device pixel: above and beside a
+control, invalid, disabled, as a card in each state, and in sets and groups. Flat areas are at most 1
+apart out of 255, and no pixel more than 110, on glyph edges, except for the first row below.
+
+| Difference | Why |
+| --- | --- |
+| Text typed into an invalid field keeps its colour | shadcn makes the whole field red, and an Input inherits it. Rune's colours don't reach children, and the border, label and error are red already. |
+| Screen readers read the help and the error with the control | shadcn leaves that to you, through `aria-describedby`. |
+| The label only names the control if you give it `.labelled_by("<key>-label")` | shadcn needs `htmlFor` and `id` for the same. A Field can't reach into a control it is handed. |
+| `orientation="responsive"` is `.horizontal(wide)`, where you work out `wide` | Rune has no container queries. shadcn switches from 448 pixels. |
+| Beside its label, an Input needs a width | shadcn gives the Input all of it and the label what is left, down to its longest word. |
+| Help beside a control isn't balanced over its lines | Rune has no `text-wrap: balance`. |
+
+`FieldLabel`, `FieldTitle`, `FieldDescription`, `FieldError` and `FieldLegend` are methods on `Field`,
+`FieldContent` and `FieldSet`, and a FieldLabel around a Field is `.card(checked)`. In a card, keyboard
+focus shows two rings, the card's and the control's, as shadcn's CSS works out: the rule meant to hide
+the inner one loses to the control's own.
+
+Left out:
+
+- Links inside a description, and anything but text inside a label. `.child(..)` takes what you build.
 
 ## Dialog
 

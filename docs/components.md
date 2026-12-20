@@ -37,12 +37,11 @@ take it from the kit's source.
 | [x] Progress | none | `Progress`, with its accessibility role |
 | [x] Button Group | looks only | none |
 | [x] Input Group | looks only | none |
+| [x] Field | `FieldGroup` | `Field` |
 
 ## 1. Form controls
 
-| Component | `rune-headless` | `rune-kit` |
-| --- | --- | --- |
-| [ ] Field | `FieldGroup` | `Field` |
+All done.
 
 ## 2. Showing and hiding in place
 

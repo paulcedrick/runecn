@@ -1,0 +1,90 @@
+<!doctype html>
+<!--
+  shadcn's Field in a browser, laid out like the gallery's page so the two can be diffed.
+
+  Field's CSS is here, and that of the controls in gallery.css. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Field reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+/* Nova's "MARK: Field" and the classes in bases/base/ui/field.tsx. */
+.set { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 0; }
+.set:has(> .radios) { gap: 12px; }
+.legend { padding: 0; margin-bottom: 6px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.legend.small { font-size: 14px; line-height: 20px; }
+.fields { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+.fields.boxes { gap: 12px; }
+.fields > .fields { gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.field.wrong { color: var(--destructive); }
+.field:not(.beside) > * { width: 100%; }
+.field.beside { flex-direction: row; align-items: center; }
+.field.beside:has(> .content) { align-items: flex-start; }
+.field.beside:has(> .content) > .checkbox { margin-top: 1px; }
+.field.beside > .name { flex: 1 1 auto; }
+.content { display: flex; flex: 1 1 0%; flex-direction: column; gap: 2px; line-height: 1.375; }
+.name { display: flex; align-items: center; gap: 8px; width: fit-content; font-size: 14px; line-height: 1.375; font-weight: 500; }
+.field.off .name { opacity: .5; }
+.choice { display: flex; flex-direction: column; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); }
+.choice > .field { padding: 10px; }
+.choice.on { background: color-mix(in oklab, var(--primary) 5%, transparent); border-color: color-mix(in oklab, var(--primary) 30%, transparent); }
+.dark .choice.on { background: color-mix(in oklab, var(--primary) 10%, transparent); border-color: color-mix(in oklab, var(--primary) 20%, transparent); }
+.choice.hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.choice.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.help { text-align: left; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); }
+.help:nth-last-child(2) { margin-top: -4px; }
+.legend:not(.small) + .help { margin-top: -6px; }
+.split { position: relative; height: 20px; margin: -8px 0; font-size: 14px; line-height: 20px; }
+.split > i { position: absolute; inset: 50% 0 auto; height: 1px; background: var(--border); }
+.split > span { position: relative; display: block; width: fit-content; margin: 0 auto; padding: 0 8px; color: var(--muted-foreground); background: var(--background); }
+.error { font-size: 14px; line-height: 20px; color: var(--destructive); }
+.error ul { display: flex; flex-direction: column; gap: 4px; margin-left: 16px; padding: 0; list-style: disc; }
+
+main { gap: 20px; }
+.rows { display: grid; gap: 12px; }
+.side { display: flex; align-items: flex-start; gap: 16px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const box = (width, body) => `<div style="width: ${width}px; flex: none">${body}</div>`
+const side = (width, items) => `<div class="side">${items.map((item) => box(width, item)).join("")}</div>`
+const field = (cls, ...parts) => `<div class="field ${cls}">${parts.join("")}</div>`
+const name = (text) => `<label class="name">${text}</label>`
+const help = (text) => `<p class="help">${text}</p>`
+const error = (body) => `<div class="error">${body}</div>`
+const input = (value = "", attrs = "") => `<input class="input" placeholder="Placeholder" value="${value}" ${attrs}>`
+const content = (...parts) => `<div class="content">${parts.join("")}</div>`
+const tick = (on = "") => `<span class="checkbox ${on}">${on ? icons.check : ""}</span>`
+const radio = (on = "", more = "") => `<span class="checkbox radio ${on} ${more}">${on ? "<i></i>" : ""}</span>`
+const card = (cls, title, on, more) => `<label class="choice ${cls}">${
+  field(`beside ${more ?? ""}`, content(`<div class="name">${title}</div>`, help("For one person.")), radio(on, more ? "disabled" : ""))}</label>`
+const airplane = content(name("Airplane mode"), help("Turns off every connection."))
+page(
+  section("Under the label", `<div class="rows">${[
+    [field("", name("Username"), input(), help("Others see this.")),
+     field("", name("Email"), help("We never share it."), input()),
+     field("", name("Bio"), `<textarea class="textarea" rows="1">I make compilers.</textarea>`)],
+    [field("wrong", name("Email"), input("ada", "aria-invalid=true"), error("Enter an email address.")),
+     field("wrong", name("Password"), input("abc", "aria-invalid=true"), error("<ul><li>Use 8 characters.</li><li>Add a number.</li></ul>")),
+     field("off", name("Team"), input("Rune", "disabled"), help("Only its owner can."))],
+  ].map((fields) => side(192, fields)).join("")}</div>`),
+  section("Beside the label", side(192, [
+    field("beside", tick("checked"), name("Accept terms")),
+    field("beside", tick(), airplane),
+    field("beside", airplane, `<span class="switch"><i></i></span>`),
+  ])),
+  section("Cards", side(120, [
+    card("", "Rest"), card("on", "Chosen", "checked"), card("hover", "Hover"), card("focus", "Focus"), card("", "Disabled", "", "off"),
+  ])),
+  section("Sets and groups", side(192, [
+    `<fieldset class="set"><legend class="legend">Address</legend>${help("Where to send it.")}${field("", name("City"), input())}</fieldset>`,
+    `<fieldset class="set"><legend class="legend small">Colour</legend>${help("Pick one.")}<div class="radios" style="display: grid; gap: 8px">${
+      field("beside", radio("checked"), name("Red"))}${field("beside", radio(), name("Blue"))}</div></fieldset>`,
+    `<div class="fields"><div class="fields boxes">${field("beside", tick(), name("Email"))}</div><div class="split"><i></i></div>${
+      field("beside", tick(), name("Push"))}<div class="split"><i></i><span>Or</span></div><button class="btn outline">Skip</button></div>`,
+  ])),
+)
+</script>

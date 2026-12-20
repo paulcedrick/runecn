@@ -10,6 +10,7 @@ pub mod card;
 pub mod checkbox;
 pub mod dialog;
 pub mod empty;
+pub mod field;
 pub mod geist;
 pub mod input;
 pub mod input_group;

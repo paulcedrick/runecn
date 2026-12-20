@@ -23,8 +23,8 @@ from there. Write each component to be read and edited by a stranger.
      in `rune-kit`.
    - Mark doc examples `ignore`. They name `runecn`, which an app they are copied into doesn't have.
    - Interactive components take `.state(State)` to force one look, so the gallery can show them all.
-3. Add a page to `gallery/src/pages.rs`. Its `pages!` list makes the `<name>-light` and
-   `<name>-dark` scenes.
+3. Add a page to `gallery/src/pages.rs`, or `form_pages.rs` for a form control. The `pages!` list in
+   `pages.rs` makes the `<name>-light` and `<name>-dark` scenes.
 4. Add `reference/<name>.html`, laid out like the gallery page, with shadcn's CSS for the component.
    `gallery.css` and `gallery.js` there hold the tokens, layout, Button and icons.
    Run `reference/compare.sh <name>` and look at both images. Box edges should land on the same

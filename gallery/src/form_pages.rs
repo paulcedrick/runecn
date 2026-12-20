@@ -5,6 +5,9 @@ use rune_kit_core::{Kit, State as Look};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 use runecn::ui::button_group::{ButtonGroup, ButtonGroupText};
 use runecn::ui::checkbox::Checkbox;
+use runecn::ui::field::{
+    Field, FieldContent, FieldGroup, FieldLegendVariant, FieldSeparator, FieldSet,
+};
 use runecn::ui::input::Input;
 use runecn::ui::input_group::{
     InputGroup, InputGroupAddon, InputGroupButton, InputGroupButtonSize,
@@ -641,6 +644,154 @@ pub fn input_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
                 .items_start()
                 .child(joined.build(k).w(304.0))
                 .child(live.build(k).w(304.0)),
+            k,
+        ))
+}
+
+pub fn field(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let input = |key: &str, value: &str| {
+        let input = Input::new(&TextEdit::new(value)).placeholder("Placeholder");
+        input.labelled_by(format!("{key}-label"))
+    };
+    let wrong = |text: &str| Some(text.to_owned());
+    let stacked = [
+        [
+            Field::new("after")
+                .label("Username")
+                .control(input("after", "").build(k))
+                .description("Others see this."),
+            Field::new("before")
+                .label("Email")
+                .description("We never share it.")
+                .control(input("before", "").build(k)),
+            Field::new("bio").label("Bio").control(
+                Textarea::new(&TextEdit::new("I make compilers."))
+                    .labelled_by("bio-label")
+                    .build(k),
+            ),
+        ],
+        [
+            Field::new("wrong")
+                .label("Email")
+                .control(input("wrong", "ada").invalid(true).build(k))
+                .error(wrong("Enter an email address.")),
+            Field::new("wrongs")
+                .label("Password")
+                .control(input("wrongs", "abc").invalid(true).build(k))
+                .errors(["Use 8 characters.", "Add a number."].map(str::to_owned)),
+            Field::new("off")
+                .label("Team")
+                .control(input("off", "Rune").disabled(true).build(k))
+                .description("Only its owner can.")
+                .disabled(true),
+        ],
+    ]
+    .map(|fields| {
+        let fields = fields.map(|field| el().w(192.0).child(field.build(k)));
+        row().gap(16.0).items_start().children(fields)
+    });
+
+    let tick = |key: &str, on: bool| Checkbox::new(on).labelled_by(format!("{key}-label"));
+    let help = |title: &str| {
+        let content = FieldContent::new().label(title);
+        content.description("Turns off every connection.")
+    };
+    let beside = [
+        Field::new("plain")
+            .control(tick("plain", true).build(k))
+            .label("Accept terms"),
+        Field::new("helped")
+            .control(tick("helped", false).build(k))
+            .content(help("Airplane mode")),
+        Field::new("airplane")
+            .content(help("Airplane mode"))
+            .control(
+                Switch::new(s.form.airplane)
+                    .labelled_by("airplane-label")
+                    .on_checked_change(|s: &mut State, on| s.form.airplane = on)
+                    .build(k),
+            ),
+    ]
+    .map(|field| el().w(192.0).child(field.horizontal(true).build(k)));
+
+    let plans = RadioGroup::new(Some("b")).label("Plan");
+    let card = |value: &str, look, title: &str| {
+        let off = look == Look::Disabled;
+        let item = plans.item(value).labelled_by(format!("{value}-label"));
+        let content = FieldContent::new().title(title);
+        let field = Field::new(value)
+            .content(content.description("For one person."))
+            .control(item.disabled(off).build(k));
+        let on = value.starts_with('b');
+        field.horizontal(true).card(on).state(look).build(k)
+    };
+    let cards = [
+        ("a", Look::Rest, "Rest"),
+        ("b", Look::Rest, "Chosen"),
+        ("c", Look::Hover, "Hover"),
+        ("d", Look::Focus, "Focus"),
+        ("e", Look::Disabled, "Disabled"),
+    ]
+    .map(|(value, look, title)| el().w(120.0).child(card(value, look, title)));
+    let cards = row().gap(16.0).items_start().children(cards);
+
+    let colours = RadioGroup::new(Some("red"));
+    let items = [("red", "Red"), ("blue", "Blue")].map(|(value, name)| {
+        let item = colours.item(value).labelled_by(format!("{value}-label"));
+        Field::new(value)
+            .horizontal(true)
+            .control(item.build(k))
+            .label(name)
+            .build(k)
+    });
+    let alerts = ["Email", "Push"].map(|name| {
+        Field::new(name)
+            .horizontal(true)
+            .control(tick(name, false).build(k))
+            .label(name)
+            .build(k)
+    });
+    let sets = [
+        FieldSet::new("Address")
+            .description("Where to send it.")
+            .child(
+                Field::new("city")
+                    .label("City")
+                    .control(input("city", "").build(k))
+                    .build(k),
+            )
+            .build(k),
+        FieldSet::new("Colour")
+            .variant(FieldLegendVariant::Label)
+            .description("Pick one.")
+            .child(colours.label("Colour").children(items).build(k))
+            .build(k),
+        FieldGroup::new()
+            .group(FieldGroup::checkboxes().child(alerts[0].clone()))
+            .child(FieldSeparator::new().build(k))
+            .child(alerts[1].clone())
+            .child(FieldSeparator::new().text("Or").build(k))
+            .child(Button::new("Skip").variant(ButtonVariant::Outline).build(k))
+            .build(k),
+    ]
+    .map(|set| el().w(192.0).child(set));
+
+    col()
+        .gap(20.0)
+        .child(section(
+            "Under the label",
+            col().gap(12.0).children(stacked),
+            k,
+        ))
+        .child(section(
+            "Beside the label",
+            row().gap(16.0).items_start().children(beside),
+            k,
+        ))
+        .child(section("Cards", plans.children([cards]).build(k), k))
+        .child(section(
+            "Sets and groups",
+            row().gap(16.0).items_start().children(sets),
             k,
         ))
 }
