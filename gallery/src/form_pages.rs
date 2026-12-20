@@ -4,6 +4,7 @@ use rune::{El, TextEdit, col, row};
 use rune_kit_core::{Kit, State as Look};
 use runecn::ui::checkbox::Checkbox;
 use runecn::ui::label::Label;
+use runecn::ui::radio_group::RadioGroup;
 use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
 
@@ -15,6 +16,7 @@ pub struct Form {
     pub bio: TextEdit,
     pub terms: bool,
     pub airplane: bool,
+    pub density: Option<String>,
 }
 
 /// The looks a control without a hover one has.
@@ -133,4 +135,33 @@ pub fn switch(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
         .gap(32.0)
         .child(section("States", col().gap(16.0).children(states), k))
         .child(section("With a label", live, k))
+}
+
+pub fn radio_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let states = LOOKS.map(|(name, look, invalid)| {
+        let group = RadioGroup::new(Some("on")).invalid(invalid);
+        let items = ["off", "on"].map(|value| group.item(value).label(value).state(look).build(k));
+        let group = group.label(name).child(row().gap(16.0).children(items));
+        captioned(name, [group.build(k).w_fit()], k)
+    });
+    let density = RadioGroup::new(s.form.density.as_deref().or(Some("comfortable")))
+        .on_value_change(|s: &mut State, value| s.form.density = Some(value.to_owned()));
+    let items = [
+        ("default", "Default"),
+        ("comfortable", "Comfortable"),
+        ("compact", "Compact"),
+        ("custom", "Custom"),
+    ]
+    .map(|(value, name)| {
+        let item = density
+            .item(value)
+            .labelled_by(format!("{value}-label"))
+            .disabled(value == "custom");
+        labelled(value, item.build(k), name, value == "custom", k)
+    });
+    let live = density.label("Density").children(items).build(k).w(240.0);
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("With labels", live, k))
 }

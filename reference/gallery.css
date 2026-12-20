@@ -148,3 +148,8 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .switch.invalid { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
 .dark .switch.invalid { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
 .switch.disabled { opacity: .5; }
+
+/* Nova's "MARK: Radio Group" and the classes in bases/base/ui/radio-group.tsx. An item is a Checkbox
+   with round corners and a dot. */
+.radio { border-radius: 9999px; }
+.radio i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 8px; height: 8px; border-radius: 9999px; background-color: var(--primary-foreground); }

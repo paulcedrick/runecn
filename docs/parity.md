@@ -117,6 +117,14 @@ Every box edge and ring lands on the same device pixel, in both sizes. Flat area
 of 255, and no pixel more than 60, on curves. The thumb slides with shadcn's 150 ms curve; the track's
 colour changes on a spring of the same length, as on Checkbox, and the focus look appears at once.
 
+## Radio Group
+
+Every circle, dot and ring lands on the same device pixel. Flat areas are at most 1 apart out of 255, and
+no pixel more than 89, on glyph edges. Nothing moves or fades, which is how shadcn's is.
+
+The arrow keys choose the next item as they reach it, skip disabled ones, and go round from the last to
+the first, as Base UI's do.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

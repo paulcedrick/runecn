@@ -13,6 +13,7 @@ pub mod geist;
 pub mod input;
 pub mod kbd;
 pub mod label;
+pub mod radio_group;
 pub mod select;
 pub mod separator;
 pub mod skeleton;

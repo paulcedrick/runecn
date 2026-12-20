@@ -61,6 +61,7 @@ pages! {
     "textarea", "Textarea", form_pages::textarea;
     "checkbox", "Checkbox", form_pages::checkbox;
     "switch", "Switch", form_pages::switch;
+    "radio-group", "Radio Group", form_pages::radio_group;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  shadcn's Radio Group in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Radio Group reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.group { display: grid; gap: 8px; width: 240px; }
+.field { display: flex; align-items: center; gap: 12px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const radio = (look, on) => `<div class="checkbox radio ${look} ${on ? "checked" : ""}">${on ? "<i></i>" : ""}</div>`
+const item = (name, look, on) => `<div class="field">${radio(look, on)}<div class="label ${look}">${name}</div></div>`
+page(
+  section("States", ["rest", "focus", "disabled", "invalid"].map((name) =>
+    row(name, [radio(name), radio(name, true)])).join("")),
+  section("With labels", `<div class="group">${[
+    item("Default", "rest"), item("Comfortable", "rest", true), item("Compact", "rest"), item("Custom", "disabled"),
+  ].join("")}</div>`),
+)
+</script>
