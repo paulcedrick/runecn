@@ -111,6 +111,12 @@ Every box edge, ring and check lands on the same device pixel. Flat areas are at
 
 `indeterminate` draws what shadcn's draws: the same check, on an unfilled box. Screen readers hear "mixed".
 
+## Switch
+
+Every box edge and ring lands on the same device pixel, in both sizes. Flat areas are at most 1 apart out
+of 255, and no pixel more than 60, on curves. The thumb slides with shadcn's 150 ms curve; the track's
+colour changes on a spring of the same length, as on Checkbox, and the focus look appears at once.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

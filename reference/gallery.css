@@ -131,3 +131,20 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .checkbox.invalid.checked { border-color: var(--primary); }
 .dark .checkbox.invalid { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
 .checkbox.disabled { opacity: .5; }
+
+/* Nova's "MARK: Switch" and the classes in bases/base/ui/switch.tsx. */
+.switch {
+  position: relative; display: inline-flex; flex-shrink: 0; align-items: center; width: 32px; height: 18.4px;
+  border: 1px solid transparent; border-radius: 9999px; background-color: var(--input); outline: none; padding: 0;
+}
+.switch i { display: block; width: 16px; height: 16px; border-radius: 9999px; background-color: var(--background); }
+.switch.small { width: 24px; height: 14px; } .switch.small i { width: 12px; height: 12px; }
+.dark .switch { background-color: color-mix(in oklab, var(--input) 80%, transparent); }
+.dark .switch i { background-color: var(--foreground); }
+.switch.checked, .dark .switch.checked { background-color: var(--primary); }
+.switch.checked i { translate: calc(100% - 2px); }
+.dark .switch.checked i { background-color: var(--primary-foreground); }
+.switch.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.switch.invalid { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.dark .switch.invalid { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+.switch.disabled { opacity: .5; }

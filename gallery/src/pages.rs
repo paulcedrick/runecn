@@ -60,6 +60,7 @@ pages! {
     "select-scroll", "Select, scrolling", select_scroll;
     "textarea", "Textarea", form_pages::textarea;
     "checkbox", "Checkbox", form_pages::checkbox;
+    "switch", "Switch", form_pages::switch;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

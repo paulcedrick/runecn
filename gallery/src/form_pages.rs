@@ -4,6 +4,7 @@ use rune::{El, TextEdit, col, row};
 use rune_kit_core::{Kit, State as Look};
 use runecn::ui::checkbox::Checkbox;
 use runecn::ui::label::Label;
+use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
 
 use crate::State;
@@ -13,6 +14,7 @@ use crate::view::{captioned, section};
 pub struct Form {
     pub bio: TextEdit,
     pub terms: bool,
+    pub airplane: bool,
 }
 
 /// The looks a control without a hover one has.
@@ -90,6 +92,40 @@ pub fn checkbox(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
             .on_checked_change(|s: &mut State, checked| s.form.terms = checked)
             .build(k),
         "Accept terms and conditions",
+        false,
+        k,
+    );
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("With a label", live, k))
+}
+
+pub fn switch(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let switches = [
+        (SwitchSize::Default, false),
+        (SwitchSize::Default, true),
+        (SwitchSize::Sm, false),
+        (SwitchSize::Sm, true),
+    ];
+    let states = LOOKS.map(|(name, look, invalid)| {
+        let switches = switches.map(|(size, checked)| {
+            Switch::new(checked)
+                .size(size)
+                .label("Example")
+                .state(look)
+                .invalid(invalid)
+                .build(k)
+        });
+        captioned(name, switches, k)
+    });
+    let live = labelled(
+        "airplane",
+        Switch::new(s.form.airplane)
+            .labelled_by("airplane-label")
+            .on_checked_change(|s: &mut State, checked| s.form.airplane = checked)
+            .build(k),
+        "Airplane mode",
         false,
         k,
     );

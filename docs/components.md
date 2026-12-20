@@ -29,13 +29,13 @@ take it from the kit's source.
 | [x] Select | `Select` | `Select` |
 | [x] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
 | [x] Checkbox | `Checkbox` | `Checkbox` |
+| [x] Switch | `Switch` | `Switch` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
 | [ ] Field | `FieldGroup` | `Field` |
-| [ ] Switch | `Switch` | `Switch` |
 | [ ] Radio Group | `RadioGroup`, `RadioItem` | `RadioGroup` |
 | [ ] Toggle | `Toggle` | `Button` with `.pressed(..)` |
 | [ ] Toggle Group | `Segmented`, with `.as_toggle()` to pick several | `SegmentedControl` |
