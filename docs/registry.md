@@ -1,9 +1,9 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Steps 1 and 2 of the
-[build order](#build-order) are done: `ui/` has the layout described here, and `registry.json` is
-generated from it.
+app. The design is agreed and was tested with a throwaway script. Steps 1 to 3 of the
+[build order](#build-order) are done: `init`, `add` and `list` work in an app that has no changes to the
+copied files.
 
 ```
 runecn add button
@@ -148,7 +148,10 @@ The registry is this repository. The CLI keeps a small copy in the user's cache 
 at a commit with `git show`. Rune's own CLI gets Rune's manifest in a similar way.
 
 `git` brings the user's existing GitHub login, has no API limits, handles binary files, and can fetch
-any old commit, which updates need. A local folder works too, for trying changes before pushing.
+any old commit, which updates need. Without a connection, it uses the copy from last time.
+
+`--registry <folder or git URL>` reads from somewhere else, such as a local clone with changes that
+aren't pushed. Only committed changes count, because an app records the commit.
 
 | | Private, as now | Public |
 | --- | --- | --- |

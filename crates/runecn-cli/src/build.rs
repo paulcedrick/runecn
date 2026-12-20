@@ -8,7 +8,7 @@ use anyhow::{Context, Result, bail, ensure};
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use toml_edit::{DocumentMut, TableLike};
 
-use crate::registry::{CrateOptions, File, Item, Meta, REPO, Registry, Rune};
+use crate::registry::{CrateOptions, File, Item, Meta, REPO, Registry, Rune, TARGET};
 
 const UI: &str = "crates/runecn/src/ui";
 
@@ -101,7 +101,7 @@ fn item(
         files: vec![File {
             path,
             kind: "registry:file".into(),
-            target: format!("~/src/ui/{module}.rs"),
+            target: format!("{TARGET}{module}.rs"),
         }],
         meta: Meta {
             rune: Rune {
