@@ -28,7 +28,7 @@ match the originals.
 | Tabs, Collapsible, Accordion, Scroll Area | Planned |
 | Overlays: Dialog, Popover, Menu, Select, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
-| CLI that copies components into an app | [Designed](docs/registry.md), not built |
+| CLI that copies components into an app | [In progress](docs/registry.md): `init`, `add` and `list` |
 
 [docs/components.md](docs/components.md) is the full checklist, in build order.
 [docs/parity.md](docs/parity.md) compares each component with shadcn's pixel by pixel and lists what
@@ -54,7 +54,7 @@ Button::icon(&ARROW_UP, "Submit").variant(ButtonVariant::Outline).build(&k);
 | `crates/runecn/src/ui/theme.rs` | shadcn's tokens, and the Rune `Kit` made from them |
 | `crates/runecn/src/ui/geist.rs` | The Geist font |
 | `registry.json` | What each component needs, generated from its source by `runecn build` |
-| `crates/runecn-cli/` | The `runecn` command. So far it only has `build` |
+| `crates/runecn-cli/` | The `runecn` command, which copies components into an app |
 | `gallery/` | An app showing the theme and every component |
 | `reference/` | shadcn's own CSS for each component as a web page, and a script to compare against it |
 

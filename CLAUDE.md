@@ -59,6 +59,14 @@ checked with `reference/compare.sh`, not with tests that repeat constants.
 `ElementInfo::fill` and `border_color` leave out hover and focus. Use `effective_fill`, or what was
 painted in `rt.instances`.
 
+The CLI's tests (`cargo test -p runecn-cli`) run the real `runecn` on apps in temporary folders.
+`tests/app.rs` compiles one and presses the copied Button. To try the CLI by hand, make the app outside
+this repository, or Cargo takes it for part of this workspace:
+
+```sh
+cd <the app> && <this repository>/target/debug/runecn add button --registry <this repository>
+```
+
 ## Rune
 
 Rune is pre-release and changes daily. Every Rune crate stays on one commit; to move it, change every
