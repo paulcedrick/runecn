@@ -1,8 +1,8 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Step 1 of the [build
-order](#build-order) is done: `ui/` has the layout described here.
+app. The design is agreed and was tested with a throwaway script. Steps 1 to 6 of the
+[build order](#build-order) are done: everything here works except what needs the repo to be public.
 
 ```
 runecn add button
@@ -98,8 +98,13 @@ the user to add. Putting it at the top breaks files that start with `//!` or `#!
 | Edited on the same lines we changed | Stops and writes nothing |
 | Not from runecn | Stops and writes nothing |
 
-`--overwrite` takes our version, and `--dry-run` shows the plan. All reading and merging happens before
-the first write.
+`--dry-run` shows the plan. All reading and merging happens before the first write.
+
+`--overwrite` takes our version of the components named in the command, and only those. `add badge
+--overwrite` still merges the theme, so nobody loses their colours by accident.
+
+Line endings are not an edit: a file that Git for Windows checked out with `\r\n` counts as untouched, and
+keeps them.
 
 *Alternative: ask "overwrite?" for each file.* That is shadcn's way. It can't tell an edited file from
 an old one, because it doesn't record where files came from.
@@ -138,6 +143,9 @@ the files, and lets `cargo check` decide. If that fails, it offers two ways out:
 - `rune pins sync --rev <tested commit>`, to move the app to the commit we tested.
 - `runecn add button --at <runecn commit>`, to take an older version of the component.
 
+If the commits do match, it says that instead, because neither would help. The app's commit comes from its
+`rune` line, or from `Cargo.lock` when that line names a branch or a tag.
+
 *Alternative: refuse unless the commits match.* Safe, but it would refuse almost everyone, including an
 app made a minute ago, for changes that rarely matter.
 
@@ -147,7 +155,10 @@ The registry is this repository. The CLI keeps a small copy in the user's cache 
 at a commit with `git show`. Rune's own CLI gets Rune's manifest in a similar way.
 
 `git` brings the user's existing GitHub login, has no API limits, handles binary files, and can fetch
-any old commit, which updates need. A local folder works too, for trying changes before pushing.
+any old commit, which updates need. Without a connection, it uses the copy from last time.
+
+`--registry <folder or git URL>` reads from somewhere else, such as a local clone with changes that
+aren't pushed. Only committed changes count, because an app records the commit.
 
 | | Private, as now | Public |
 | --- | --- | --- |
@@ -175,8 +186,9 @@ it can't serve the private repo without its own login, and text JSON can't hold 
 | `meta.rune.assets` | The folder with the component's name |
 | `meta.rune.rev` | The workspace `Cargo.toml` |
 
-`runecn build` writes it, and a test fails if the committed file is out of date. Read the imports with
-`syn` rather than by matching text, so grouped imports aren't missed.
+`runecn build` writes it, and a test fails if the committed file is out of date. Imports are read from
+the parsed tokens rather than by matching text, so grouped imports aren't missed and comments don't
+count. `build` also stops if a component reaches outside `ui/` or uses a crate that isn't Rune's.
 
 *Alternative: write it by hand.* Fine for one component, and wrong soon after.
 
@@ -187,7 +199,8 @@ will look for.
 
 Install the same program as `rune-cn` too. `rune` runs any `rune-<name>` program it finds, so
 `rune cn add button` works and `rune --list` shows it. `rune` passes the app's folder and Rune commit in
-`RUNE_WORKSPACE_ROOT` and `RUNE_PINNED_REV`; plain `runecn` has to find them itself.
+`RUNE_WORKSPACE_ROOT` and `RUNE_PINNED_REV`. Plain `runecn` has to find them itself, so both names do it
+the same way.
 
 *Alternative: only a Rune subcommand.* It fits Rune's advice for component libraries, but everyone
 would need Rune's CLI, and `rune runecn add` reads badly.
@@ -201,6 +214,12 @@ the commit in `runecn.toml`.
 **A component and the things it uses always come from the same runecn commit.** Badge shows why: it uses
 `underline_on_hover`, which was added to the theme after Button. Adding Badge to an app with the first
 theme fails to compile. So `add badge` also merges the newer theme in, keeping the user's colours.
+
+Button then has a newer theme than it was tested with. Nobody asked for Button to change, so `add badge`
+leaves it, and says to run `runecn update button` if Button has a newer version too.
+
+`runecn update` without names updates everything. A component whose file was deleted counts as removed,
+and isn't brought back.
 
 *Alternative: only show a diff.* That is what shadcn does, with the advice to ask an agent to merge. A
 merge is little extra work here, because rule 1 keeps the first version available.
@@ -297,8 +316,9 @@ display on Linux. Button looked right and its press handler ran.
 
 This covers compiling Button and the theme, not whether they look the same.
 
-**Not tested:** macOS and Windows, a desktop window, hot patching the copied files, and the
-`workspace = true` and path forms of the `rune` line.
+**Not tested in the spike:** macOS and Windows, a desktop window, hot patching the copied files, and the
+`workspace = true` and path forms of the `rune` line. The finished CLI has since been tried with both
+forms, and with `rune new --android`: each app compiled.
 
 ## First version
 

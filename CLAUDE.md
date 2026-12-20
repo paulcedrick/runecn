@@ -29,7 +29,9 @@ from there. Write each component to be read and edited by a stranger.
    `gallery.css` and `gallery.js` there hold the tokens, layout, Button and icons.
    Run `reference/compare.sh <name>` and look at both images. Box edges should land on the same
    pixel; only glyph and corner anti-aliasing should differ.
-5. Write down what you couldn't match in `docs/parity.md`, and tick it off in `docs/components.md`.
+5. Run `cargo run -p runecn-cli -- build` after any change in `ui/` that adds a file, an import or a
+   crate. It rewrites `registry.json`, which is generated: don't edit it by hand.
+6. Write down what you couldn't match in `docs/parity.md`, and tick it off in `docs/components.md`.
 
 ## CSS to Rune
 
@@ -56,6 +58,14 @@ checked with `reference/compare.sh`, not with tests that repeat constants.
 
 `ElementInfo::fill` and `border_color` leave out hover and focus. Use `effective_fill`, or what was
 painted in `rt.instances`.
+
+The CLI's tests (`cargo test -p runecn-cli`) run the real `runecn` on apps in temporary folders.
+`tests/app.rs` compiles one and presses the copied Button. To try the CLI by hand, make the app outside
+this repository, or Cargo takes it for part of this workspace:
+
+```sh
+cd <the app> && <this repository>/target/debug/runecn add button --registry <this repository>
+```
 
 ## Rune
 

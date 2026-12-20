@@ -1,0 +1,343 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "runecn",
+  "homepage": "https://github.com/paulcedrick/runecn",
+  "items": [
+    {
+      "name": "alert",
+      "type": "registry:item",
+      "title": "Alert",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/alert.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/alert.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:item",
+      "title": "AspectRatio",
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/aspect_ratio.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/aspect_ratio.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0"
+        }
+      }
+    },
+    {
+      "name": "avatar",
+      "type": "registry:item",
+      "title": "Avatar, its badge and groups",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/avatar.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/avatar.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "badge",
+      "type": "registry:item",
+      "title": "Badge",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/badge.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/badge.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "button",
+      "type": "registry:item",
+      "title": "Button",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/button.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/button.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "card",
+      "type": "registry:item",
+      "title": "Card and its header",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/card.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/card.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "type": "registry:item",
+      "title": "Empty",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/empty.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/empty.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "geist",
+      "type": "registry:item",
+      "title": "Geist, the font of shadcn's Nova style",
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/geist.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/geist.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "assets": [
+            "crates/runecn/src/ui/geist/Geist.ttf",
+            "crates/runecn/src/ui/geist/OFL.txt"
+          ]
+        }
+      }
+    },
+    {
+      "name": "kbd",
+      "type": "registry:item",
+      "title": "Kbd and KbdGroup",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/kbd.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/kbd.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "label",
+      "type": "registry:item",
+      "title": "Label",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/label.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/label.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "separator",
+      "type": "registry:item",
+      "title": "Separator",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/separator.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/separator.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:item",
+      "title": "Skeleton",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/skeleton.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/skeleton.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "spinner",
+      "type": "registry:item",
+      "title": "Spinner",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/spinner.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/spinner.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "theme",
+      "type": "registry:item",
+      "title": "shadcn/ui's tokens, and the Rune `Kit` made from them",
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/theme.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/theme.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}
