@@ -2,8 +2,10 @@
 
 use rune::{El, TextEdit, col, row};
 use rune_kit_core::{Kit, State as Look};
+use runecn::ui::button::{Button, ButtonVariant};
 use runecn::ui::checkbox::Checkbox;
 use runecn::ui::label::Label;
+use runecn::ui::progress::Progress;
 use runecn::ui::radio_group::RadioGroup;
 use runecn::ui::slider::Slider;
 use runecn::ui::switch::{Switch, SwitchSize};
@@ -25,6 +27,7 @@ pub struct Form {
     pub formats: Vec<String>,
     pub volume: Vec<f32>,
     pub price: Vec<f32>,
+    pub uploaded: f32,
 }
 
 impl Form {
@@ -32,6 +35,7 @@ impl Form {
         Self {
             volume: vec![50.0],
             price: vec![20.0, 80.0],
+            uploaded: 40.0,
             ..Self::default()
         }
     }
@@ -359,4 +363,46 @@ pub fn slider(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
             row().gap(32.0).items_center().children(live),
             k,
         ))
+}
+
+pub fn progress(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let narrow = |progress: Progress| col().w(320.0).child(progress.build(k));
+    let values = [
+        None,
+        Some(0.0),
+        Some(1.0),
+        Some(33.0),
+        Some(66.0),
+        Some(100.0),
+    ];
+    let bars = values.map(|value| narrow(Progress::new(value).label("Progress")));
+    let titled = [
+        Progress::new(56.0)
+            .title("Upload progress")
+            .show_value(true),
+        Progress::new(56.0).title("Upload progress"),
+        Progress::new(56.0).label("Upload").show_value(true),
+        Progress::new(3.0)
+            .max(10.0)
+            .title("Copying")
+            .value_text("3 of 10 files")
+            .show_value(true),
+    ];
+    let more = Button::new("Add 20")
+        .variant(ButtonVariant::Outline)
+        .on_press(|s: &mut State| s.form.uploaded = (s.form.uploaded + 20.0) % 120.0);
+    let live = row()
+        .gap(32.0)
+        .items_center()
+        .child(narrow(Progress::new(s.form.uploaded).label("Upload")))
+        .child(more.build(k));
+    col()
+        .gap(32.0)
+        .child(section("Values", col().gap(16.0).children(bars), k))
+        .child(section(
+            "With a label and a value",
+            col().gap(20.0).children(titled.map(narrow)),
+            k,
+        ))
+        .child(section("Live", live, k))
 }

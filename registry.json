@@ -322,6 +322,31 @@
       }
     },
     {
+      "name": "progress",
+      "type": "registry:item",
+      "title": "Progress",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/progress.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/progress.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "radio-group",
       "type": "registry:item",
       "title": "Radio Group and its items",

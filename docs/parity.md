@@ -165,6 +165,19 @@ neighbouring thumb.
 Left out: `minStepsBetweenValues`, `thumbCollisionBehavior` (always `push`, the default),
 `thumbAlignment` (always `edge`, as shadcn sets it), and laying it out from right to left.
 
+## Progress
+
+Every track and bar lands on the same device pixel. Flat areas are at most 1 apart out of 255, and no
+pixel more than 84, on glyph edges. A new value slides in over 150 ms with Tailwind's curve.
+
+| Difference | Why |
+| --- | --- |
+| `ProgressLabel` and `ProgressValue` are `.title(..)` and `.show_value(true)` | They share the value and the name with the bar, which shadcn passes down through React's context. `.label(..)` names it without drawing anything. |
+| A long label and value don't wrap onto two lines | They sit in one row above the track. shadcn wraps all three. |
+
+Left out: `ProgressTrack` and `ProgressIndicator` on their own, for a bar you restyle: edit the copied
+file. With no value (`None`) the track is empty, as it is in shadcn, which has no looping animation.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

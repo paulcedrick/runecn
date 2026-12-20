@@ -258,6 +258,7 @@ fn screen_readers_hear_each_thumb_and_can_set_it() {
     assert_eq!((low.role(), low.name()), ("slider", "Volume"));
     assert_eq!(low.description(), "Applies at once.");
     assert_eq!(low.value(), "20 start range");
+    assert_eq!(low.range(), [20.0, 0.0, 100.0, 1.0]);
     let high = spoken(&mut rt, "slider-1").unwrap();
     assert_eq!(high.value(), "80 end range");
     let action = rune::a11y::Action::SetValue;
