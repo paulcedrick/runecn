@@ -160,18 +160,17 @@ any old commit, which updates need. Without a connection, it uses the copy from 
 `--registry <folder or git URL>` reads from somewhere else, such as a local clone with changes that
 aren't pushed. Only committed changes count, because an app records the commit.
 
-| | Private, as now | Public |
+| | If it were private | Public, as now |
 | --- | --- | --- |
 | People with access to the repo | Works | Works |
 | Everyone else | – | Works |
 | `shadcn view paulcedrick/runecn/button` | Through the GitHub CLI's login | Works |
 | `cargo install --git` for the CLI | With access | Works |
 
-The repo goes public under the MIT licence once `add` works. Until it has a licence, nobody has
-permission to use what they copy.
+The repo is public, under the MIT licence.
 
 *Alternative: publish JSON files on a website.* shadcn's main registry does this. It means a site to run,
-it can't serve the private repo without its own login, and text JSON can't hold the font.
+and text JSON can't hold the font.
 
 ### 6. Keeping entries in step
 
@@ -344,10 +343,10 @@ registry or a local folder; one app crate at a time.
 4. Add merging: `update`, `diff`, and the existing-file rules for `add`.
 5. Handle Rune versions: the warning, `--at`, and the advice when `cargo check` fails.
 6. Add the `rune-cn` name and the install steps in the README.
-7. Add the MIT licence, then make the repo public.
+7. Add the MIT licence and make the repo public.
 8. Set up a daily check that the registry still builds on the newest Rune commit.
 
-Steps 1 to 6 work while the repo is private.
+Steps 1 to 7 are done.
 
 ## Sources
 

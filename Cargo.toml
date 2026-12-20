@@ -6,6 +6,7 @@ default-members = ["gallery"]
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
+license = "MIT"
 publish = false
 
 # Every Rune crate must share one URL and one `dev` commit: Cargo treats a different pair as a
