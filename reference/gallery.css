@@ -238,6 +238,7 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .inputs:has(> .above) > .input { padding-bottom: 12px; }
 .inputs:has(> .after) > .input { padding-right: 6px; }
 .inputs:has(> .before) > .input { padding-left: 6px; }
+.inputs:has(> .before.tight) > .input { padding-left: 2px; }
 .addon { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted-foreground); }
 .addon > svg { width: 16px; height: 16px; }
 .addon > .kbd { border-radius: calc(var(--radius) - 5px); }

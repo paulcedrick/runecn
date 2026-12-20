@@ -77,16 +77,23 @@ impl InputGroup {
         let t = k.ext::<Tokens>();
         let has = |align: Align| self.addons.iter().any(|addon| addon.align == align);
         let stacked = has(Align::BlockStart) || has(Align::BlockEnd);
-        let (starts, ends) = (has(Align::InlineStart), has(Align::InlineEnd));
         let (above, below) = (has(Align::BlockStart), has(Align::BlockEnd));
+        let space = |align: Align| {
+            let mut beside = self.addons.iter().filter(|addon| addon.align == align);
+            match (has(align), beside.any(|addon| addon.tight)) {
+                (false, _) => 10.0,
+                (true, false) => 6.0,
+                (true, true) => 2.0,
+            }
+        };
 
         let (mut state, invalid, control, height) = match self.control {
             Control::Input(input) => {
                 let (state, invalid) = (input.state, input.invalid);
                 let text = input
                     .content(&t)
-                    .pl(if starts { 6.0 } else { 10.0 })
-                    .pr(if ends { 6.0 } else { 10.0 });
+                    .pl(space(Align::InlineStart))
+                    .pr(space(Align::InlineEnd));
                 if stacked {
                     // Here a browser makes an input as high as Geist's own line, 18 points, and the
                     // space around it.
@@ -170,7 +177,7 @@ enum Part {
 /// ```ignore
 /// # use runecn::ui::{input_group::{InputGroupAddon, InputGroupButton}, kbd::Kbd};
 /// # let k = runecn::theme::kit(false);
-/// InputGroupAddon::inline_start().text("https://");
+/// InputGroupAddon::inline_start().text("https://").tight();
 /// InputGroupAddon::inline_end().kbd(Kbd::new("K").build(&k));
 /// InputGroupAddon::block_end()
 ///     .text("0/240")
@@ -181,6 +188,7 @@ pub struct InputGroupAddon {
     align: Align,
     parts: Vec<Part>,
     line: bool,
+    tight: bool,
 }
 
 impl InputGroupAddon {
@@ -209,6 +217,7 @@ impl InputGroupAddon {
             align,
             parts: Vec::new(),
             line: false,
+            tight: false,
         }
     }
 
@@ -244,6 +253,13 @@ impl InputGroupAddon {
     /// text (`className="border-b"` and `"border-t"`).
     pub fn line(mut self) -> Self {
         self.line = true;
+        self
+    }
+
+    /// Closer to the input, so that the two read as one, as in "https://example.com". For an addon
+    /// before or after the text (`className="pl-0.5!"` on shadcn's input).
+    pub fn tight(mut self) -> Self {
+        self.tight = true;
         self
     }
 

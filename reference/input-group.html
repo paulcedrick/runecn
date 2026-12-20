@@ -38,7 +38,7 @@ page(
   section("States", `<div class="rows">${["rest", "focus", "disabled", "invalid"].map((look) => row(look, [
     group(look, "", [addon("before", icons.search)]),
     group(look, "20", [addon("after", "EUR")]),
-    group(look, "rune", [addon("before", "https://"), addon("after", icons.check)]),
+    group(look, "rune", [addon("before tight", "https://"), addon("after", icons.check)]),
   ])).join("")}</div>`),
   section("Buttons and keys", `<div class="rows">${[
     [group("", "", [addon("after", button("ghost tiny hover", "Clear"))]),

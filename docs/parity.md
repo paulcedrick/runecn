@@ -213,8 +213,9 @@ up to 146.
 | Screen readers don't hear a group around it | shadcn sets `role="group"` with no name, which says nothing. |
 
 `InputGroupInput` and `InputGroupTextarea` are an ordinary `Input` and `Textarea` handed to
-`InputGroup::input(..)` and `InputGroup::textarea(..)`. `InputGroupText` is `.text(..)` on an addon. As in
-shadcn, a disabled button fades the whole group.
+`InputGroup::input(..)` and `InputGroup::textarea(..)`. `InputGroupText` is `.text(..)` on an addon.
+`.tight()` on an addon is the `pl-0.5!` shadcn's `https://` example puts on the input. As in shadcn, a
+disabled button fades the whole group.
 
 ## Field
 

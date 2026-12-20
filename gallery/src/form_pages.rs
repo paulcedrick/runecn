@@ -563,7 +563,7 @@ pub fn input_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
         let price = InputGroup::input(input("20", look, invalid))
             .addon(InputGroupAddon::inline_end().text("EUR"));
         let site = InputGroup::input(input("rune", look, invalid))
-            .addon(InputGroupAddon::inline_start().text("https://"))
+            .addon(InputGroupAddon::inline_start().text("https://").tight())
             .addon(InputGroupAddon::inline_end().icon(&icons::CHECK));
         captioned(name, [search, price, site].map(narrow), k)
     });

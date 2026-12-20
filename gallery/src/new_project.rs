@@ -141,7 +141,7 @@ pub fn view<S: AsMut<NewProject> + 'static>(s: &NewProject, k: &Kit, layer: &mut
         .on_edit(|s: &mut S| &mut s.as_mut().address)
         .on_submit(submit);
     let address = InputGroup::input(address)
-        .addon(InputGroupAddon::inline_start().text("https://"))
+        .addon(InputGroupAddon::inline_start().text("https://").tight())
         .addon(InputGroupAddon::inline_end().text(".example.com"));
     let regions = [
         ("eu", "Frankfurt"),
