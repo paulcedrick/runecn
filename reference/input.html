@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  shadcn's Input in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Input" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/input.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Input reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.input {
+  font: inherit; color: inherit; width: 240px; min-width: 0; height: 32px; padding: 4px 10px;
+  border: 1px solid var(--input); border-radius: var(--radius); background: transparent;
+  font-size: 14px; line-height: 20px; outline: none;
+}
+.input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.dark .input { background-color: color-mix(in oklab, var(--input) 30%, transparent); }
+.input.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.input:disabled { background-color: color-mix(in oklab, var(--input) 50%, transparent); opacity: .5; }
+.dark .input:disabled { background-color: color-mix(in oklab, var(--input) 80%, transparent); }
+.input[aria-invalid] { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.dark .input[aria-invalid] { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const states = { rest: "", focus: "", disabled: "disabled", invalid: "aria-invalid=true" }
+page(
+  section("States", Object.entries(states).map(([name, attrs]) => row(name, ["", "ada@example.com"].map((value) =>
+    `<input class="input ${name}" ${attrs} placeholder="you@example.com" value="${value}">`))).join("")),
+)
+</script>

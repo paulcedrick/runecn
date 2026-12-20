@@ -24,12 +24,12 @@ take it from the kit's source.
 | [x] Avatar | none | none (an image with a fallback) |
 | [x] Aspect Ratio | looks only | `AspectRatio` is a media viewer type, not a component |
 | [x] Empty | looks only | none |
+| [x] Input | `TextField` | `TextInput` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
-| [ ] Input | `TextField` | `TextInput` |
 | [ ] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
 | [ ] Field | `FieldGroup` | `Field` |
 | [ ] Checkbox | `Checkbox` | `Checkbox` |

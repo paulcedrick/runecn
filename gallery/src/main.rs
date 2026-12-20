@@ -7,7 +7,7 @@ mod icons;
 mod pages;
 mod view;
 
-use rune::{AppSpec, Image, ImageCache, Waker};
+use rune::{AppSpec, Image, ImageCache, TextEdit, Waker};
 
 pub struct State {
     /// A name from `pages::PAGES`.
@@ -15,6 +15,8 @@ pub struct State {
     /// `None` follows the system.
     pub dark: Option<bool>,
     pub presses: u32,
+    pub project: TextEdit,
+    pub submitted: String,
     images: Option<Images>,
     /// Drawing one scene to a file, so its pictures have to be ready.
     scene: bool,
@@ -26,6 +28,8 @@ impl State {
             page: "button",
             dark: None,
             presses: 0,
+            project: TextEdit::default(),
+            submitted: String::new(),
             images: None,
             scene: false,
         }

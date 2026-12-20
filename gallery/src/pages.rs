@@ -1,7 +1,7 @@
 //! One page per component, and the theme's. `reference/<name>.html` is laid out like each, so the
 //! two can be compared.
 
-use rune::{Color, El, Shadow, TextStyle, col, el, row, text};
+use rune::{Color, El, Shadow, TextEdit, TextStyle, col, el, row, text};
 use rune_kit_core::{Kit, State as Look};
 use runecn::theme::{self, MEDIUM, SEMIBOLD, Tokens, shadow, weight};
 use runecn::ui::alert::{Alert, AlertVariant};
@@ -11,6 +11,7 @@ use runecn::ui::badge::{Badge, BadgeVariant};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 use runecn::ui::card::{Card, CardHeader, CardSize};
 use runecn::ui::empty::Empty;
+use runecn::ui::input::Input;
 use runecn::ui::kbd::{Kbd, KbdGroup};
 use runecn::ui::label::Label;
 use runecn::ui::separator::Separator;
@@ -50,6 +51,7 @@ pages! {
     "avatar", "Avatar", avatar;
     "aspect-ratio", "Aspect Ratio", aspect_ratio;
     "empty", "Empty", empty;
+    "input", "Input", input;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [
@@ -413,6 +415,45 @@ fn empty(s: &State, k: &Kit) -> El {
         .gap(32.0)
         .child(section("With an icon", projects.build(k), k))
         .child(section("Outlined, with an avatar", offline.build(k), k))
+}
+
+fn input(s: &State, k: &Kit) -> El {
+    let looks = [
+        ("rest", Look::Rest, false),
+        ("focus", Look::Focus, false),
+        ("disabled", Look::Disabled, false),
+        ("invalid", Look::Rest, true),
+    ];
+    let states = looks.map(|(name, look, invalid)| {
+        let fields = ["", "ada@example.com"].map(|value| {
+            Input::new(&TextEdit::new(value))
+                .placeholder("you@example.com")
+                .label("Email")
+                .state(look)
+                .invalid(invalid)
+                .build(k)
+                .w(240.0)
+        });
+        captioned(name, fields, k)
+    });
+    let named = col()
+        .w(320.0)
+        .gap(8.0)
+        .child(Label::new("Project name").build(k).key("project-label"))
+        .child(
+            Input::new(&s.project)
+                .placeholder("Type one and press Enter")
+                .labelled_by("project-label")
+                .on_edit(|s: &mut State| &mut s.project)
+                .on_submit(|s: &mut State, _| s.submitted = s.project.text.clone())
+                .build(k)
+                .key("project"),
+        )
+        .child(caption(&format!("Submitted: {}", s.submitted), k));
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("Live", named, k))
 }
 
 pub fn theme(_: &State, k: &Kit) -> El {

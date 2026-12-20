@@ -8,6 +8,7 @@ pub mod button;
 pub mod card;
 pub mod empty;
 pub mod geist;
+pub mod input;
 pub mod kbd;
 pub mod label;
 pub mod separator;

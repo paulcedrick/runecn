@@ -61,10 +61,32 @@ from its source, not compared frame by frame.
 Left out for now:
 
 - `render`, which turns a Badge into a link or a button, and `aria-invalid` on it.
-- Clicking a Label to focus its control. It comes with Field.
+- Pressing a Label to focus its control. It comes with Field.
 - A Spinner inside a Button or a Badge, and a Kbd inside a Tooltip.
 - Underlined links inside Alert and Empty text.
 - A border under a Card's header, which shadcn pads for when you add one.
+
+## Input
+
+Every box edge and ring lands on the same device pixel, at rest, focused, disabled and invalid. Flat
+areas are at most 1 apart out of 255, and no pixel more than 64, on glyph edges.
+
+| Difference | Why |
+| --- | --- |
+| The focus border and ring appear at once; shadcn fades them in over 150 ms | Rune's `focus_within_ring`, which draws both, has no transition. |
+| The caret and the selected text's background are Rune's | shadcn leaves them to the browser, and each browser differs. |
+| The text stays 14 points in a narrow window | shadcn uses 16 below 768 pixels, to stop phones zooming in on the field. |
+
+A press on the field shows the focus look, as browsers do for text fields; on Button only the keyboard
+does.
+
+Left out:
+
+- `type="file"` and its styles: a native app opens a file dialog from a Button.
+- Other `type`s. `.secure(true)` is `type="password"`; the rest only change what browsers check, or
+  which keyboard a phone shows.
+- Pressing a Label to focus its Input. It comes with Field. `.labelled_by(..)` already gives the Input
+  its Label's name.
 
 ## Built on `rune-headless`, not `rune-kit`
 
