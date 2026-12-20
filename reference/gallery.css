@@ -213,12 +213,45 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .buttons > .focus { z-index: 10; }
 .buttons > .input { flex: 1; }
 .buttons > .xs, .buttons > .sm { border-radius: var(--radius); }
+.buttons > .text { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
 .buttons:not(.vertical) > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .buttons:not(.vertical) > * ~ * { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; }
 .buttons.vertical { flex-direction: column; }
 .buttons.vertical > :not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .buttons.vertical > * ~ * { border-top-left-radius: 0; border-top-right-radius: 0; border-top-width: 0; }
 .buttons.nested { gap: 8px; }
-.buttons > .text { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
 .buttons > .line { width: 1px; margin: 1px 0; background: var(--input); }
 .buttons.vertical > .line { width: auto; height: 1px; margin: 0 1px; }
+
+/* Nova's "MARK: Input Group" and the classes in bases/base/ui/input-group.tsx. */
+.inputs { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; height: 32px; border: 1px solid var(--input); border-radius: var(--radius); }
+.dark .inputs { background: color-mix(in oklab, var(--input) 30%, transparent); }
+.inputs.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.inputs:has([aria-invalid]) { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.dark .inputs:has([aria-invalid]) { box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+.inputs:has(:disabled) { background: color-mix(in oklab, var(--input) 50%, transparent); opacity: .5; }
+.dark .inputs:has(:disabled) { background: color-mix(in oklab, var(--input) 80%, transparent); }
+.inputs:has(> .above, > .below) { height: auto; flex-direction: column; }
+.inputs:has(> .textarea) { height: auto; }
+.inputs > .input, .inputs > .textarea, .dark .inputs > .input, .dark .inputs > .textarea { flex: 1; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.inputs:has(> .below) > .input { padding-top: 12px; }
+.inputs:has(> .above) > .input { padding-bottom: 12px; }
+.inputs:has(> .after) > .input { padding-right: 6px; }
+.inputs:has(> .before) > .input { padding-left: 6px; }
+.addon { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted-foreground); }
+.addon > svg { width: 16px; height: 16px; }
+.addon > .kbd { border-radius: calc(var(--radius) - 5px); }
+.addon.before { order: -1; padding-left: 8px; }
+.addon.before:has(> .btn) { margin-left: -.3rem; }
+.addon.after { padding-right: 8px; }
+.addon.after:has(> .btn) { margin-right: -.3rem; }
+.addon.after:has(> .kbd) { margin-right: -.15rem; }
+.addon.above { order: -1; width: 100%; justify-content: flex-start; padding: 8px 10px 6px; }
+.addon.above.line { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.addon.below { width: 100%; justify-content: flex-start; padding: 6px 10px 8px; }
+.addon > .btn { color: var(--foreground); }
+.addon > .btn.default { color: var(--primary-foreground); }
+.addon > .btn.tiny { height: 24px; gap: 4px; padding: 0 6px; border-radius: calc(var(--radius) - 3px); }
+.addon > .btn.tiny.end { padding-right: 8px; }
+.addon > .btn.tiny:not(.icon) svg { width: 14px; height: 14px; }
+.addon > .btn.tiny.icon { width: 24px; padding: 0; }

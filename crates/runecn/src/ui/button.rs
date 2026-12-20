@@ -106,18 +106,18 @@ fn mix_oklab(a: Color, b: Color, t: f32) -> Color {
 }
 
 /// `.cn-button-size-*`. `pad` is the CSS padding, inside the border.
-struct Metrics {
-    height: f32,
-    pad: f32,
-    pad_by_icon: f32,
-    gap: f32,
-    radius: f32,
-    icon: f32,
-    font: TextStyle,
+pub(super) struct Metrics {
+    pub height: f32,
+    pub pad: f32,
+    pub pad_by_icon: f32,
+    pub gap: f32,
+    pub radius: f32,
+    pub icon: f32,
+    pub font: TextStyle,
 }
 
 impl Metrics {
-    fn new(size: ButtonSize, icon_only: bool, t: &Tokens) -> Self {
+    pub fn new(size: ButtonSize, icon_only: bool, t: &Tokens) -> Self {
         let font = weight(TEXT_SM, MEDIUM);
         let base = Metrics {
             height: 32.0,
@@ -179,8 +179,10 @@ pub struct Button {
     content: Content,
     variant: ButtonVariant,
     size: ButtonSize,
+    /// In place of the ones `size` gives.
+    pub(super) metrics: Option<Metrics>,
     joined: Option<Joined>,
-    state: State,
+    pub(super) state: State,
     on_press: Option<TxHandler>,
 }
 
@@ -206,6 +208,7 @@ impl Button {
             content,
             variant: ButtonVariant::default(),
             size: ButtonSize::default(),
+            metrics: None,
             joined: None,
             state: State::Rest,
             on_press: None,
@@ -265,7 +268,10 @@ impl Button {
     pub fn build(self, k: &Kit) -> El {
         let t = k.ext::<Tokens>();
         let skin = Skin::new(self.variant, &t, k.dark);
-        let m = Metrics::new(self.size, matches!(self.content, Content::Icon(_)), &t);
+        let icon_only = matches!(self.content, Content::Icon(_));
+        let m = self
+            .metrics
+            .unwrap_or_else(|| Metrics::new(self.size, icon_only, &t));
         let focused = self.state == State::Focus;
         let hovered = matches!(self.state, State::Hover | State::Pressed);
 

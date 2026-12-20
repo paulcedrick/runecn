@@ -197,6 +197,24 @@ a function that gets its place in the group, so a control of your own can join t
 Left out: `render` on `ButtonGroupText`. To make the text a label for the field beside it, use a `Label`
 there instead.
 
+## Input Group
+
+Every border, ring, button, icon and line of text lands on the same device pixel: an Input or a
+Textarea, with addons before, after, above and below it, and in a Button Group. Flat areas are at most 1
+apart out of 255. Text after an addon can start a fraction of a pixel off, which changes glyph edges by
+up to 146.
+
+| Difference | Why |
+| --- | --- |
+| A press on an addon goes to a Textarea too | shadcn looks for an `input` only, so beside a Textarea a press does nothing there. |
+| In a Button Group, its ring is painted over both neighbours | shadcn lifts the focused item with `z-10`, but only if it is the item itself that has focus. Here that is the input inside, and the next item covers one side of the ring. |
+| The border and ring change at once | As in Input. |
+| Screen readers don't hear a group around it | shadcn sets `role="group"` with no name, which says nothing. |
+
+`InputGroupInput` and `InputGroupTextarea` are an ordinary `Input` and `Textarea` handed to
+`InputGroup::input(..)` and `InputGroup::textarea(..)`. `InputGroupText` is `.text(..)` on an addon. As in
+shadcn, a disabled button fades the whole group.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

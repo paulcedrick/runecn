@@ -32,8 +32,8 @@ pub struct Textarea {
     placeholder: String,
     labelled_by: Option<String>,
     autofocus: bool,
-    invalid: bool,
-    state: State,
+    pub(super) invalid: bool,
+    pub(super) state: State,
 }
 
 impl Textarea {
@@ -121,22 +121,8 @@ impl Textarea {
     pub fn build(self, k: &Kit) -> El {
         let t = k.ext::<Tokens>();
         let disabled = self.state == State::Disabled;
-
-        let mut field = self.field.disabled(disabled).invalid(self.invalid);
-        if self.labelled_by.is_none() {
-            field = field.placeholder_text(self.placeholder.clone());
-        }
-        let mut editor = field
-            .build()
-            .w_full()
-            .color(t.foreground)
-            .placeholder(self.placeholder, t.muted_foreground);
-        if let Some(key) = self.labelled_by {
-            editor = editor.labelled_by(key);
-        }
-        if self.autofocus {
-            editor = editor.autofocus();
-        }
+        let (state, invalid) = (self.state, self.invalid);
+        let content = self.content(&t);
 
         let fill = match (k.dark, disabled) {
             (false, false) => Color::TRANSPARENT,
@@ -144,7 +130,7 @@ impl Textarea {
             (true, false) => fade(t.input, 0.3),
             (true, true) => fade(t.input, 0.8),
         };
-        let border = match (self.invalid, k.dark) {
+        let border = match (invalid, k.dark) {
             (false, _) => t.input,
             (true, false) => t.destructive,
             (true, true) => fade(t.destructive, 0.5),
@@ -161,14 +147,7 @@ impl Textarea {
             .fill(fill)
             .border(1.0, border)
             .border_layout()
-            .child(
-                col()
-                    .w_full()
-                    .shrink()
-                    .min_h(0.0)
-                    .scroll(ScrollSpec::default())
-                    .child(editor),
-            );
+            .child(content);
         // The editor carries the role and name. This box sends presses on its padding to it.
         let mut e = headless::TextField::textbox_container(col())
             .min_h(64.0)
@@ -178,10 +157,10 @@ impl Textarea {
 
         // As Input does: the focus look follows Rune's focus, and an invalid field keeps its own.
         let ring = fade(t.ring, 0.5);
-        if self.invalid {
+        if invalid {
             let ring = fade(t.destructive, if k.dark { 0.4 } else { 0.2 });
             e = e.outline(RING_WIDTH, 0.0, ring);
-        } else if self.state == State::Focus {
+        } else if state == State::Focus {
             frame = frame.outline(1.0, -1.0, t.ring);
             e = e.outline(RING_WIDTH, 0.0, ring);
         } else {
@@ -192,5 +171,31 @@ impl Textarea {
             e = e.layer_opacity(0.5);
         }
         e.child(frame)
+    }
+
+    /// The text and the caret, with nothing around them.
+    pub(super) fn content(self, t: &Tokens) -> El {
+        let disabled = self.state == State::Disabled;
+        let mut field = self.field.disabled(disabled).invalid(self.invalid);
+        if self.labelled_by.is_none() {
+            field = field.placeholder_text(self.placeholder.clone());
+        }
+        let mut editor = field
+            .build()
+            .w_full()
+            .color(t.foreground)
+            .placeholder(self.placeholder, t.muted_foreground);
+        if let Some(key) = self.labelled_by {
+            editor = editor.labelled_by(key);
+        }
+        if self.autofocus {
+            editor = editor.autofocus();
+        }
+        col()
+            .w_full()
+            .shrink()
+            .min_h(0.0)
+            .scroll(ScrollSpec::default())
+            .child(editor)
     }
 }

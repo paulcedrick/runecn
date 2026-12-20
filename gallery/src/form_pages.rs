@@ -1,11 +1,15 @@
 //! The form controls' pages, and what they hold between frames.
 
-use rune::{El, TextEdit, col, row};
+use rune::{El, TextEdit, col, el, row};
 use rune_kit_core::{Kit, State as Look};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 use runecn::ui::button_group::{ButtonGroup, ButtonGroupText};
 use runecn::ui::checkbox::Checkbox;
 use runecn::ui::input::Input;
+use runecn::ui::input_group::{
+    InputGroup, InputGroupAddon, InputGroupButton, InputGroupButtonSize,
+};
+use runecn::ui::kbd::Kbd;
 use runecn::ui::label::Label;
 use runecn::ui::progress::Progress;
 use runecn::ui::radio_group::RadioGroup;
@@ -32,6 +36,7 @@ pub struct Form {
     pub price: Vec<f32>,
     pub uploaded: f32,
     pub query: TextEdit,
+    pub message: TextEdit,
 }
 
 impl Form {
@@ -529,4 +534,113 @@ pub fn button_group(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
         ))
         .child(section("With fields", col().gap(16.0).children(fields), k))
         .child(section("Vertical and nested", others, k))
+}
+
+pub fn input_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let input = |value: &str, look, invalid| {
+        let input = Input::new(&TextEdit::new(value)).label("Field");
+        input
+            .placeholder("Placeholder")
+            .state(look)
+            .invalid(invalid)
+    };
+    let narrow = |group: InputGroup| group.build(k).w(192.0);
+    let states = LOOKS.map(|(name, look, invalid)| {
+        let search = InputGroup::input(input("", look, invalid))
+            .addon(InputGroupAddon::inline_start().icon(&icons::SEARCH));
+        let price = InputGroup::input(input("20", look, invalid))
+            .addon(InputGroupAddon::inline_end().text("EUR"));
+        let site = InputGroup::input(input("rune", look, invalid))
+            .addon(InputGroupAddon::inline_start().text("https://"))
+            .addon(InputGroupAddon::inline_end().icon(&icons::CHECK));
+        captioned(name, [search, price, site].map(narrow), k)
+    });
+
+    let start = InputGroupAddon::inline_start;
+    let end = InputGroupAddon::inline_end;
+    let rest = || InputGroup::input(input("", Look::Rest, false));
+    let small = InputGroupButtonSize::Sm;
+    let (secondary, outline) = (ButtonVariant::Secondary, ButtonVariant::Outline);
+    let add = || InputGroupButton::icon(&icons::PLUS, "Add");
+    let button = InputGroupButton::new;
+    let buttons = [
+        [
+            rest().addon(end().button(button("Clear").state(Look::Hover))),
+            rest().addon(end().button(button("Send").variant(secondary))),
+            rest().addon(
+                start().button(
+                    button("All")
+                        .variant(outline)
+                        .icon_end(&icons::CHEVRON_DOWN),
+                ),
+            ),
+        ],
+        [
+            rest().addon(end().button(add().state(Look::Hover))),
+            rest().addon(end().button(add().variant(secondary).state(Look::Focus))),
+            rest().addon(end().button(button("Go").size(small).state(Look::Hover))),
+        ],
+        [
+            rest().addon(end().kbd(Kbd::new("K").build(k))),
+            rest().addon(end().icon(&icons::CIRCLE_ALERT).button(add())),
+            rest().addon(end().button(button("Off").disabled(true))),
+        ],
+    ]
+    .map(|groups| row().gap(16.0).children(groups.map(narrow)));
+
+    let text = TextEdit::new("Two lines\nof text");
+    let area = || Textarea::new(&text).label("Message");
+    let stacked = [
+        rest().addon(InputGroupAddon::block_start().text("First name")),
+        rest().addon(InputGroupAddon::block_end().text("20/240")),
+        InputGroup::textarea(area()).addon(InputGroupAddon::block_start().line().text("main.rs")),
+        InputGroup::textarea(area().state(Look::Focus)).addon(
+            InputGroupAddon::block_end()
+                .text("0/240")
+                .child(el().grow(1.0))
+                .button(button("Send").variant(ButtonVariant::Default)),
+        ),
+    ]
+    .map(|group| group.build(k).w(144.0));
+
+    let joined = ButtonGroup::new()
+        .item(|at| ButtonGroupText::new("https://").joined(at).build(k))
+        .item(|at| {
+            let site = InputGroup::input(input("rune", Look::Focus, false));
+            site.addon(end().icon(&icons::CHECK)).joined(at).build(k)
+        })
+        .item(|at| ButtonGroupText::new(".com").joined(at).build(k));
+    let live = InputGroup::textarea(
+        Textarea::new(&s.form.message)
+            .placeholder("Write a message")
+            .on_edit(|s: &mut State| &mut s.form.message),
+    )
+    .addon(
+        InputGroupAddon::block_end()
+            .text(format!("{}/240", s.form.message.text.chars().count()))
+            .child(el().grow(1.0))
+            .button(button("Clear").on_press(|s: &mut State| s.form.message = TextEdit::default())),
+    );
+    col()
+        .gap(28.0)
+        .child(section("States", col().gap(12.0).children(states), k))
+        .child(section(
+            "Buttons and keys",
+            col().gap(12.0).children(buttons),
+            k,
+        ))
+        .child(section(
+            "Above and below",
+            row().gap(16.0).items_start().children(stacked),
+            k,
+        ))
+        .child(section(
+            "In a Button Group, and live",
+            row()
+                .gap(16.0)
+                .items_start()
+                .child(joined.build(k).w(304.0))
+                .child(live.build(k).w(304.0)),
+            k,
+        ))
 }

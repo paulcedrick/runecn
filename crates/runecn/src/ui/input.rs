@@ -31,9 +31,9 @@ pub struct Input {
     placeholder: String,
     labelled_by: Option<String>,
     autofocus: bool,
-    invalid: bool,
+    pub(super) invalid: bool,
     joined: Option<Joined>,
-    state: State,
+    pub(super) state: State,
 }
 
 impl Input {
@@ -139,8 +139,21 @@ impl Input {
 
     pub fn build(self, k: &Kit) -> El {
         let t = k.ext::<Tokens>();
-        let disabled = self.state == State::Disabled;
+        let (state, invalid, joined) = (self.state, self.invalid, self.joined);
+        let frame = FieldFrame {
+            state,
+            invalid,
+            joined,
+            invalid_border: fade(t.destructive, if k.dark { 0.5 } else { 1.0 }),
+            buttons: Vec::new(),
+        };
+        let content = self.content(&t).px(10.0);
+        frame.around(content, &t, k.dark).h(32.0)
+    }
 
+    /// The text and the caret, with nothing around them.
+    pub(super) fn content(self, t: &Tokens) -> El {
+        let disabled = self.state == State::Disabled;
         let mut field = self.field.disabled(disabled).invalid(self.invalid);
         if self.labelled_by.is_none() {
             field = field.placeholder_text(self.placeholder.clone());
@@ -157,34 +170,50 @@ impl Input {
         if self.autofocus {
             editor = editor.autofocus();
         }
+        // A long value is cut at the padding, not at the border.
+        let cut = row().grow(1.0).min_w(0.0).clip_rounded(0.0).child(editor);
+        row().grow(1.0).min_w(0.0).items_center().child(cut)
+    }
+}
 
-        let fill = match (k.dark, disabled) {
+/// The fill, border and focus look of a text field, around what is in it: one `Input`, or all of an
+/// `InputGroup`.
+pub(super) struct FieldFrame {
+    pub state: State,
+    pub invalid: bool,
+    pub invalid_border: Color,
+    pub joined: Option<Joined>,
+    /// Keys of the parts whose focus isn't the field's.
+    pub buttons: Vec<String>,
+}
+
+impl FieldFrame {
+    pub fn around(self, content: El, t: &Tokens, dark: bool) -> El {
+        let disabled = self.state == State::Disabled;
+        let fill = match (dark, disabled) {
             (false, false) => Color::TRANSPARENT,
             (false, true) => fade(t.input, 0.5),
             (true, false) => fade(t.input, 0.3),
             (true, true) => fade(t.input, 0.8),
         };
-        let border = match (self.invalid, k.dark) {
-            (false, _) => t.input,
-            (true, false) => t.destructive,
-            (true, true) => fade(t.destructive, 0.5),
+        let border = if self.invalid {
+            self.invalid_border
+        } else {
+            t.input
         };
-
         let corners = self
             .joined
             .map_or([t.radius_lg(); 4], |joined| joined.corners(t.radius_lg()));
+
         let mut frame = row()
-            .px(10.0)
             .items_center()
             .corners(corners)
             .fill(fill)
             .border(1.0, border)
             .border_layout()
-            // A long value is cut at the padding, not at the border.
-            .child(row().grow(1.0).min_w(0.0).clip_rounded(0.0).child(editor));
-        // The editor carries the role and name. This box sends presses on its padding to it.
+            .child(content);
+        // The editor carries the role and name. This box sends presses on anything else to it.
         let mut e = headless::TextField::textbox_container(row())
-            .h(32.0)
             .w_full()
             .min_w(0.0)
             .corners(corners);
@@ -195,7 +224,7 @@ impl Input {
         let ring = fade(t.ring, 0.5);
         if self.invalid {
             // Looks the same with and without focus.
-            let ring = fade(t.destructive, if k.dark { 0.4 } else { 0.2 });
+            let ring = fade(t.destructive, if dark { 0.4 } else { 0.2 });
             e = e.outline(RING_WIDTH, 0.0, ring);
         } else if self.state == State::Focus {
             frame = frame.outline(1.0, -1.0, t.ring);
@@ -203,12 +232,16 @@ impl Input {
         } else {
             frame = frame.focus_within_ring(1.0, -1.0, t.ring);
             e = e.focus_within_ring(RING_WIDTH, 0.0, ring);
+            for key in self.buttons {
+                frame = frame.focus_within_ring_except(key.clone());
+                e = e.focus_within_ring_except(key);
+            }
         }
         if disabled {
             e = e.layer_opacity(0.5);
         }
         let Some(joined) = self.joined else {
-            return e.child(frame.w_full().h_full());
+            return e.child(frame.w_full());
         };
         // The line it shares with the item before is that one's. This cuts off its own, and the
         // focus border with it.

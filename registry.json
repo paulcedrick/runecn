@@ -298,6 +298,34 @@
       }
     },
     {
+      "name": "input-group",
+      "type": "registry:item",
+      "title": "Input Group",
+      "registryDependencies": [
+        "paulcedrick/runecn/button",
+        "paulcedrick/runecn/input",
+        "paulcedrick/runecn/textarea",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/input_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/input_group.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "kbd",
       "type": "registry:item",
       "title": "Kbd and KbdGroup",

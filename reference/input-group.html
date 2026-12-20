@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  shadcn's Input Group in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Input Group reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+main { gap: 28px; }
+.rows { display: grid; gap: 12px; }
+.side { display: flex; align-items: flex-start; gap: 16px; }
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-width: 20px; height: 20px;
+  padding: 0 4px; gap: 4px; background: var(--muted); color: var(--muted-foreground);
+  font-family: inherit; font-size: 12px; line-height: 16px; font-weight: 500;
+}
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const group = (look, value, parts, width = 192, field = "input") => {
+  const attrs = { disabled: "disabled", invalid: "aria-invalid=true" }[look] ?? ""
+  const control = field === "input"
+    ? `<input class="input ${look}" ${attrs} placeholder="Placeholder" value="${value}">`
+    : `<textarea class="textarea" rows="1">${value}</textarea>`
+  return `<div class="inputs ${look}" style="width: ${width}px">${control}${parts.join("")}</div>`
+}
+const addon = (at, ...body) => `<div class="addon ${at}">${body.join("")}</div>`
+const button = (cls, body, attrs = "") => `<button class="btn ${cls}" ${attrs}>${body}</button>`
+const side = (groups) => `<div class="side">${groups.join("")}</div>`
+const area = (look, parts) => group(look, "Two lines\nof text", parts, 144, "textarea")
+const text = (body) => `<div class="text">${body}</div>`
+page(
+  section("States", `<div class="rows">${["rest", "focus", "disabled", "invalid"].map((look) => row(look, [
+    group(look, "", [addon("before", icons.search)]),
+    group(look, "20", [addon("after", "EUR")]),
+    group(look, "rune", [addon("before", "https://"), addon("after", icons.check)]),
+  ])).join("")}</div>`),
+  section("Buttons and keys", `<div class="rows">${[
+    [group("", "", [addon("after", button("ghost tiny hover", "Clear"))]),
+     group("", "", [addon("after", button("secondary tiny", "Send"))]),
+     group("", "", [addon("before", button("outline tiny end", `All${icons.chevronDown}`))])],
+    [group("", "", [addon("after", button("ghost tiny icon hover", icons.plus))]),
+     group("", "", [addon("after", button("secondary tiny icon focus", icons.plus))]),
+     group("", "", [addon("after", button("ghost hover", "Go"))])],
+    [group("", "", [addon("after", `<kbd class="kbd">K</kbd>`)]),
+     group("", "", [addon("after", icons.circleAlert, button("ghost tiny icon", icons.plus))]),
+     group("", "", [addon("after", button("ghost tiny", "Off", "disabled"))])],
+  ].map(side).join("")}</div>`),
+  section("Above and below", side([
+    group("", "", [addon("above", "First name")], 144),
+    group("", "", [addon("below", "20/240")], 144),
+    area("", [addon("above line", "main.rs")]),
+    area("focus", [addon("below", "0/240", `<span style="margin-left:auto"></span>`, button("default tiny", "Send"))]),
+  ])),
+  section("In a Button Group, and live", side([
+    `<div class="buttons" style="width: 304px">${text("https://")}${
+      group("focus", "rune", [addon("after", icons.check)], "").replace('style="width: px"', "")}${text(".com")}</div>`,
+    `<div class="inputs" style="width: 304px"><textarea class="textarea" rows="1" placeholder="Write a message"></textarea>${
+      addon("below", "0/240", `<span style="margin-left:auto"></span>`, button("ghost tiny", "Clear"))}</div>`,
+  ])),
+)
+</script>

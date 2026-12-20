@@ -12,6 +12,7 @@ pub mod dialog;
 pub mod empty;
 pub mod geist;
 pub mod input;
+pub mod input_group;
 pub mod kbd;
 pub mod label;
 pub mod progress;
