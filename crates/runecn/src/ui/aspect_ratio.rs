@@ -7,7 +7,7 @@ use rune::{El, el};
 /// A box that keeps its shape as its width changes, with its child stretched over all of it. Set
 /// the width after `build`.
 ///
-/// ```
+/// ```ignore
 /// # use rune::el;
 /// # use runecn::ui::aspect_ratio::AspectRatio;
 /// AspectRatio::new(16.0 / 9.0).child(el()).build().w(384.0);

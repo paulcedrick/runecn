@@ -8,7 +8,7 @@ use rune::{Color, El, Icon, IntoPressHandler, TextStyle, TxHandler, el, icon, ro
 use rune_headless as headless;
 use rune_kit_core::{Kit, State};
 
-use crate::theme::{
+use super::theme::{
     MEDIUM, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, underline_on_hover, weight,
 };
 
@@ -164,7 +164,7 @@ enum Content {
     Icon(&'static Icon),
 }
 
-/// ```
+/// ```ignore
 /// # use rune::Icon;
 /// # use runecn::{theme, ui::button::{Button, ButtonVariant}};
 /// # struct App { saved: bool }

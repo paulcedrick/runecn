@@ -5,11 +5,11 @@
 use rune::{El, Orientation, el};
 use rune_kit_core::Kit;
 
-use crate::theme::Tokens;
+use super::theme::Tokens;
 
 /// A line between things, one point thick, as long as its parent allows.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::separator::Separator};
 /// let k = theme::kit(false);
 /// rune::col().child(Separator::horizontal().build(&k));

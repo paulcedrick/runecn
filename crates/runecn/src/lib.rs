@@ -1,14 +1,9 @@
 //! shadcn/ui's look and feel for Rune.
 //!
-//! [`theme`] holds shadcn's tokens and maps them onto Rune's `Kit`. [`ui`] holds one file per
-//! component, like `components/ui/` in a shadcn app: each is meant to be copied into an app and
-//! owned there, so it depends on [`theme`] and Rune only, never on another component's internals.
+//! [`ui`] is like `components/ui/` in a shadcn app: one file per component, with the theme and font
+//! they use. The files are copied into an app and owned there, so they depend on Rune and on each
+//! other (`super::theme`), never on anything outside the folder.
 
-pub mod theme;
 pub mod ui;
 
-/// Geist (variable), the font of shadcn's Nova style, for `AppSpec::fonts`.
-pub const FONTS: &[&[u8]] = &[include_bytes!("../assets/fonts/Geist[wght].ttf")];
-
-/// `AppSpec::families`: (sans, mono).
-pub const FAMILIES: (&str, &str) = ("Geist", "ui-monospace");
+pub use ui::theme;

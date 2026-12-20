@@ -1,4 +1,4 @@
-//! Components, one file each.
+//! Components, one file each, with the theme and font they use.
 
 pub mod alert;
 pub mod aspect_ratio;
@@ -7,8 +7,10 @@ pub mod badge;
 pub mod button;
 pub mod card;
 pub mod empty;
+pub mod geist;
 pub mod kbd;
 pub mod label;
 pub mod separator;
 pub mod skeleton;
 pub mod spinner;
+pub mod theme;

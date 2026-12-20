@@ -5,7 +5,7 @@
 use rune::{Align, El, Icon, TextStyle, col, icon, row, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{MEDIUM, TEXT_SM, Tokens, weight};
+use super::theme::{MEDIUM, TEXT_SM, Tokens, weight};
 
 /// `max-w-sm`, on the header and the content.
 const MAX_WIDTH: f32 = 384.0;
@@ -18,7 +18,7 @@ enum Media {
 /// What to show where there is nothing yet. It fills the width it is given and centres itself in
 /// any extra height.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::{button::Button, empty::Empty}};
 /// let k = theme::kit(false);
 /// Empty::new("No projects yet")

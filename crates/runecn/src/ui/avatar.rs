@@ -5,7 +5,7 @@
 use rune::{BlendMode, Color, El, Icon, Image, SurfaceFit, el, icon, row, text};
 use rune_kit_core::Kit;
 
-use crate::theme::{TEXT_SM, TEXT_XS, Tokens};
+use super::theme::{TEXT_SM, TEXT_XS, Tokens};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AvatarSize {
@@ -71,7 +71,7 @@ impl AvatarBadge {
 
 /// A person's picture, or their initials until it has loaded and whenever it can't.
 ///
-/// ```
+/// ```ignore
 /// # use runecn::{theme, ui::avatar::{Avatar, AvatarGroup, AvatarSize}};
 /// let k = theme::kit(false);
 /// Avatar::new("CN").size(AvatarSize::Lg).build(&k);

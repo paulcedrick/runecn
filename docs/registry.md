@@ -1,7 +1,8 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script; none of it is built yet.
+app. The design is agreed and was tested with a throwaway script. Step 1 of the [build
+order](#build-order) is done: `ui/` has the layout described here.
 
 ```
 runecn add button
@@ -112,10 +113,10 @@ Move the theme into `ui/` and import it as `super::theme`. Components reach each
 `super::button::Button`. The folder then works wherever it is put, needs one `mod ui;` line, and can't
 clash with the app's own theme.
 
-In this repo that means:
+In this repo that meant:
 
-- `src/theme.rs` becomes `src/ui/theme.rs`, and components import `super::theme`.
-- The font and the `FONTS` and `FAMILIES` constants move from `lib.rs` to `src/ui/geist.rs` and
+- `src/theme.rs` became `src/ui/theme.rs`, and components import `super::theme`.
+- The font and the `FONTS` and `FAMILIES` constants moved from `lib.rs` to `src/ui/geist.rs` and
   `src/ui/geist/`. The theme then compiles without the font, so an app can use another one.
 - `lib.rs` re-exports `theme`, so `runecn::theme` still works for the gallery and tests.
 - Doc examples are marked `ignore`. They say `use runecn::...`, which fails `cargo test` in an app that
