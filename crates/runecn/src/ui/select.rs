@@ -424,8 +424,12 @@ impl Select {
         let over = place.is_some();
         let wrap_anchored = move |list: El| {
             if over {
-                // `animate-none`. The item's text starts one point left of the trigger's.
-                return list.offset(1.0, 0.0).transition(Transition::none());
+                // `animate-none`, for the items as well. Their text starts one point left of the
+                // trigger's.
+                return list
+                    .offset(1.0, 0.0)
+                    .transition(Transition::none())
+                    .mount_whole();
             }
             let (edge, from) = if above { (1.0, 8.0) } else { (0.0, -8.0) };
             let zoom = Transition::scale_anchor(0.95, Vec2::new(0.5, edge));

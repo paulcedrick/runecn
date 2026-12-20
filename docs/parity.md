@@ -191,14 +191,16 @@ shadcn needs none of these four for a simple dialog, because React components ho
 themselves. `rune-kit` asks for the same four: they come from Rune's model, where a view is a function of
 the app's state, not from building on `rune-headless`.
 
-Select holds up too, though it is longer, at 655 lines. Opening, moving through the list, finding an
+Select holds up too, though it is longer, at 659 lines. Opening, moving through the list, finding an
 item by typing, closing, and handing focus back all come from `rune-headless` and Rune. What we wrote
 beyond paint is what neither has: laying the chosen item over the trigger, and the two scroll buttons.
 
-Four things to know when writing the next overlay:
+Five things to know when writing the next overlay:
 
 - Put the transition on the outermost element you hand over. Rune plays an exit only there, and an
   ancestor's default fade hides a child's own.
+- `Transition::none()` shows only that element at once, and what is in it still fades in. Add
+  `.mount_whole()`.
 - Don't paint from `TextEdit::focused`, or any other focus held in the app's state. Rune moves focus
   when an overlay opens without rebuilding the view, so it is a step behind. Use the `focus_*` styles.
 - Focus rings follow the browser's rules without help: after a press, a dialog that opens on a field

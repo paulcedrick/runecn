@@ -481,3 +481,23 @@ fn it_works_inside_a_dialog() {
     assert_eq!(rt.state.dialog, Some(true));
     assert_eq!(focused(&rt).as_deref(), Some("fruit-trigger"));
 }
+
+#[test]
+fn it_appears_at_once_over_the_trigger_and_goes_at_once() {
+    let mut rt = start(App::default());
+    let (x, y) = rt.find("fruit-trigger").unwrap();
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    rt.frame(1.0 / 60.0);
+    rt.frame(1.0 / 60.0);
+    for part in ["fruit-content", "fruit-option-apple"] {
+        assert_eq!(element(&rt, part).unwrap().opacity, 1.0, "{part}");
+    }
+    rt.key(KeyEvent {
+        key: Key::Escape,
+        mods: Mods::NONE,
+    });
+    rt.frame(1.0 / 60.0);
+    rt.frame(1.0 / 60.0);
+    assert!(!shown(&rt));
+}
