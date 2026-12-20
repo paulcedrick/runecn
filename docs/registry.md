@@ -1,8 +1,9 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Step 1 of the [build
-order](#build-order) is done: `ui/` has the layout described here.
+app. The design is agreed and was tested with a throwaway script. Steps 1 and 2 of the
+[build order](#build-order) are done: `ui/` has the layout described here, and `registry.json` is
+generated from it.
 
 ```
 runecn add button
@@ -175,8 +176,9 @@ it can't serve the private repo without its own login, and text JSON can't hold 
 | `meta.rune.assets` | The folder with the component's name |
 | `meta.rune.rev` | The workspace `Cargo.toml` |
 
-`runecn build` writes it, and a test fails if the committed file is out of date. Read the imports with
-`syn` rather than by matching text, so grouped imports aren't missed.
+`runecn build` writes it, and a test fails if the committed file is out of date. Imports are read from
+the parsed tokens rather than by matching text, so grouped imports aren't missed and comments don't
+count. `build` also stops if a component reaches outside `ui/` or uses a crate that isn't Rune's.
 
 *Alternative: write it by hand.* Fine for one component, and wrong soon after.
 

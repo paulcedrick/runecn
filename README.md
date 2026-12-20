@@ -53,6 +53,8 @@ Button::icon(&ARROW_UP, "Submit").variant(ButtonVariant::Outline).build(&k);
 | `crates/runecn/src/ui/` | One file per component |
 | `crates/runecn/src/ui/theme.rs` | shadcn's tokens, and the Rune `Kit` made from them |
 | `crates/runecn/src/ui/geist.rs` | The Geist font |
+| `registry.json` | What each component needs, generated from its source by `runecn build` |
+| `crates/runecn-cli/` | The `runecn` command. So far it only has `build` |
 | `gallery/` | An app showing the theme and every component |
 | `reference/` | shadcn's own CSS for each component as a web page, and a script to compare against it |
 

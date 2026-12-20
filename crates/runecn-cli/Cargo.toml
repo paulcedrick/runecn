@@ -1,0 +1,23 @@
+[package]
+name = "runecn-cli"
+description = "Copies runecn components, and everything they need, into a Rune app."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# The library `runecn` is next door; this keeps `cargo doc` from writing both to one folder.
+[[bin]]
+name = "runecn"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+proc-macro2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml_edit = "0.23"
+
+[lints]
+workspace = true

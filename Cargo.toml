@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/runecn", "gallery"]
+members = ["crates/runecn", "crates/runecn-cli", "gallery"]
 default-members = ["gallery"]
 
 [workspace.package]
