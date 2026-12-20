@@ -137,6 +137,7 @@ impl Avatar {
         } else {
             BlendMode::Normal
         };
+        // polybound-ignore ast/border-needs-layout -- empty absolute hairline overlay has no children
         let edge = el()
             .absolute(0.0, 0.0)
             .size(points, points)

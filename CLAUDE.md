@@ -72,3 +72,7 @@ cd <the app> && <this repository>/target/debug/runecn add button --registry <thi
 Rune is pre-release and changes daily. Every Rune crate stays on one commit; to move it, change every
 `rev` in `Cargo.toml` together, then rerun the tests and comparisons. Read the source at the pinned
 commit (`docs/api-index.md`, `docs/kit-api-index.md`) rather than guessing an API.
+
+## Architecture boundaries
+
+@AGENTS.md

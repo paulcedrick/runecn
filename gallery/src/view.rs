@@ -2,7 +2,7 @@
 
 use rune::{Cx, El, col, el, row, text};
 use rune_kit_core::Kit;
-use runecn::theme::{self, MEDIUM, SEMIBOLD, Tokens, weight};
+use runecn::theme::{self, SEMIBOLD, Tokens, weight};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 
 use crate::{State, icons, pages::PAGES};
@@ -11,7 +11,10 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let dark = s.dark.unwrap_or_else(|| cx.system_dark());
     let k = theme::kit(dark);
     let t = k.ext::<Tokens>();
-    let page = PAGES.iter().find(|p| p.name == s.page).unwrap();
+    let page = PAGES
+        .iter()
+        .find(|p| p.name == s.page)
+        .expect("page name comes from PAGES");
     let mut layer = Vec::new();
     let body = (page.view)(s, &k, &mut layer);
     let window = row()
@@ -82,31 +85,4 @@ fn sidebar(current: &str, dark: bool, k: &Kit) -> El {
         .border_layout()
         .child(top)
         .children(PAGES.iter().map(|p| link(p.name, p.title)))
-}
-
-pub fn section(title: &str, body: El, k: &Kit) -> El {
-    let t = k.ext::<Tokens>();
-    col()
-        .gap(16.0)
-        .child(
-            text(title)
-                .font(weight(theme::TEXT_SM, MEDIUM))
-                .color(t.foreground),
-        )
-        .child(body)
-}
-
-pub fn caption(s: &str, k: &Kit) -> El {
-    text(s)
-        .font(theme::TEXT_XS)
-        .color(k.ext::<Tokens>().muted_foreground)
-}
-
-/// A caption, then what it names.
-pub fn captioned(name: &str, items: impl IntoIterator<Item = El>, k: &Kit) -> El {
-    row()
-        .gap(16.0)
-        .items_center()
-        .child(el().w(64.0).child(caption(name, k)))
-        .children(items)
 }

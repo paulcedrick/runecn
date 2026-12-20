@@ -4,6 +4,7 @@
 //! scene to a PNG with no display.
 
 mod icons;
+mod layout;
 mod pages;
 mod view;
 

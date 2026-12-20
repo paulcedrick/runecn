@@ -1,0 +1,242 @@
+version: 1
+extends:
+  - "preset:agent-guardrails"
+
+languages: [rust, javascript]
+
+ignore:
+  - ".claude/**"
+  - "target/**"
+
+elements:
+  # 1. Copy-owned UI foundation & crate root (ordered first-match-wins)
+  - type: ui-theme
+    patterns: ["crates/runecn/src/ui/theme.rs"]
+    description: "shadcn Nova design tokens and KitExt helpers; leaf module."
+
+  - type: ui-assets
+    patterns: ["crates/runecn/src/ui/geist.rs"]
+    description: "Embedded Geist font constants; leaf module decoupled from theme."
+
+  - type: runecn-root
+    patterns: ["crates/runecn/src/lib.rs", "crates/runecn/src/ui/mod.rs"]
+    entryPoints: ["lib.rs"]
+    description: "Crate root and ui module declarations."
+
+  - type: ui-component
+    patterns: ["crates/runecn/src/ui/*.rs"]
+    description: "Self-contained shadcn components copied byte-for-byte into user apps."
+
+  # 2. Zero-Rune copy CLI (4-layer internal DAG)
+  - type: cli-core
+    patterns:
+      - "crates/runecn-cli/src/registry.rs"
+      - "crates/runecn-cli/src/merge.rs"
+      - "crates/runecn-cli/src/modules.rs"
+      - "crates/runecn-cli/src/plan.rs"
+    description: "Pure registry schema, 3-way merge, token parser, and write planner."
+
+  - type: cli-io
+    patterns:
+      - "crates/runecn-cli/src/source.rs"
+      - "crates/runecn-cli/src/build.rs"
+    description: "Git registry cache and registry.json generator."
+
+  - type: cli-app
+    patterns: ["crates/runecn-cli/src/app.rs"]
+    description: "Target Rune app discovery and Cargo.toml mutation."
+
+  - type: cli-cmd
+    patterns: ["crates/runecn-cli/src/**"]
+    entryPoints: ["main.rs", "lib.rs"]
+    description: "CLI subcommands and binary entrypoints (runecn, rune-cn)."
+
+  # 3. Gallery showcase app
+  - type: gallery-leaf
+    patterns: ["gallery/src/icons.rs", "gallery/src/layout.rs"]
+    description: "Shared gallery icons and section/caption chrome."
+
+  - type: gallery-pages
+    patterns:
+      - "gallery/src/pages.rs"
+      - "gallery/src/form_pages.rs"
+      - "gallery/src/new_project.rs"
+    description: "Per-component gallery scenes."
+
+  - type: gallery-app
+    patterns: ["gallery/src/**"]
+    entryPoints: ["main.rs"]
+    description: "Gallery window shell and runtime state."
+
+  # 4. Reference Chromium comparison harness
+  - type: reference
+    patterns: ["reference/**/*.js"]
+    description: "Hand-written shadcn CSS comparison helpers."
+
+allowMatrix:
+  ui-theme: []
+  ui-assets: []
+  ui-component: [ui-theme, ui-component]
+  runecn-root: [ui-theme, ui-assets, ui-component]
+
+  cli-core: []
+  cli-io: [cli-core]
+  cli-app: [cli-core, cli-io]
+  cli-cmd: [cli-core, cli-io, cli-app]
+
+  gallery-leaf: [runecn-root, ui-theme, ui-assets]
+  gallery-pages: [gallery-leaf, runecn-root, ui-theme, ui-component]
+  gallery-app: [gallery-leaf, gallery-pages, runecn-root, ui-theme, ui-assets, ui-component]
+
+  reference: []
+
+rules:
+  default: deny
+  noCycles: error
+  encapsulateInternals: off
+  layout:
+    "crates/runecn/src/**": snake_case
+    "crates/runecn-cli/src/bin/**": kebab-case
+    "gallery/src/**": snake_case
+    "reference/*.js": kebab-case
+
+remediation:
+  "ui-component->runecn-root":
+    fix: "Components in ui/ are copied verbatim into user apps. Import siblings via super:: only."
+    adr: "docs/registry.md#3-how-copied-source-finds-the-theme"
+  "ui-theme->ui-component":
+    fix: "ui/theme.rs is a leaf token module and must not import component files."
+  "ui-theme->ui-assets":
+    fix: "Keep theme.rs decoupled from geist.rs so downstream apps can supply their own font."
+    adr: "docs/registry.md#3-how-copied-source-finds-the-theme"
+  "cli-cmd->runecn-root":
+    fix: "runecn-cli must stay Rune-free so `cargo install` does not compile Rune."
+  "gallery-pages->gallery-app":
+    fix: "Keep shared page chrome in gallery/src/layout.rs so pages never cycle with view.rs."
+
+astRules:
+  # Override preset:agent-guardrails to exempt inline Rust `#[cfg(test)] mod tests` blocks
+  - id: no-rust-unwrap
+    languages: [rust]
+    severity: error
+    pattern: "$EXPR.unwrap()"
+    notPaths: ["**/tests/**", "**/*_test.rs"]
+    notInside:
+      kind: "mod_item"
+      regex: "^mod\\s+tests\\b"
+    message: "Avoid .unwrap() in production Rust code"
+    remediation: "Propagate with `?`, handle None/Err explicitly, or use .expect(\"invariant\") with a reason."
+
+  - id: no-crate-path-in-ui
+    languages: [rust]
+    elements: [ui-theme, ui-assets, ui-component]
+    severity: error
+    kind: "crate"
+    notInside: ["visibility_modifier"]
+    message: "`crate::` does not exist in apps where ui/ files are copied"
+    remediation: "Use `super::theme` or `super::<sibling>` so the folder works anywhere in a user app."
+    adr: "docs/registry.md#3-how-copied-source-finds-the-theme"
+
+  - id: no-super-escape-in-ui
+    languages: [rust]
+    elements: [ui-theme, ui-assets, ui-component]
+    severity: error
+    any:
+      - kind: "scoped_identifier"
+        regex: "^super::super\\b"
+      - kind: "scoped_use_list"
+        regex: "^super::super\\b"
+    notInside: ["mod_item"]
+    message: "`super::super::` reaches outside ui/ and breaks copied components"
+    remediation: "Only import from `super::theme` or sibling components inside ui/."
+
+  - id: no-rune-kit-in-ui
+    languages: [rust]
+    elements: [ui-theme, ui-component]
+    severity: error
+    any:
+      - kind: "scoped_identifier"
+        regex: "^rune_kit::"
+      - kind: "scoped_use_list"
+        regex: "^rune_kit::"
+      - kind: "use_declaration"
+        regex: "\\buse\\s+rune_kit\\b"
+    message: "Do not wrap or import rune_kit inside runecn/src/ui/"
+    remediation: "Build behaviour on rune_headless and paint with rune + rune_kit_core::Kit."
+    adr: "docs/parity.md#built-on-rune-headless-not-rune-kit"
+
+  - id: no-hardcoded-colors-in-ui
+    languages: [rust]
+    elements: [ui-component]
+    severity: error
+    any:
+      - pattern: "oklch($$$ARGS)"
+      - pattern: "oklcha($$$ARGS)"
+      - pattern: "Color::rgb($$$ARGS)"
+      - pattern: "Color::rgba($$$ARGS)"
+      - pattern: "Color::from_hex($$$ARGS)"
+    message: "Do not hardcode palette colours inside component files"
+    remediation: "Read tokens from `k.ext::<Tokens>()`. Add missing shadcn tokens to ui/theme.rs."
+
+  - id: no-clip-rounded-with-outline
+    languages: [rust]
+    elements: [ui-component]
+    severity: error
+    pattern: "$EL.clip_rounded($$$ARGS)"
+    any:
+      - has:
+          pattern: "$X.outline($$$O)"
+          stopBy: "arguments"
+      - inside:
+          pattern: "$Y.outline($$$O)"
+          stopBy: "arguments"
+    message: ".clip_rounded() clips off the element's own .outline()"
+    remediation: "Put .outline() on an outer wrapper box around the clipped element, as Card does."
+
+  - id: no-stdio-in-ui
+    languages: [rust]
+    elements: [ui-theme, ui-assets, ui-component]
+    severity: error
+    any:
+      - pattern: "println!($$$ARGS)"
+      - pattern: "eprintln!($$$ARGS)"
+      - pattern: "dbg!($$$ARGS)"
+    message: "Copied UI components must not print to stdout/stderr"
+    remediation: "Remove debug output before committing."
+
+  - id: doc-examples-must-ignore
+    languages: [rust]
+    elements: [ui-theme, ui-assets, ui-component]
+    severity: error
+    kind: "line_comment"
+    regex: "^///\\s*```\\s*rust\\b"
+    message: "Doc examples in ui/ must use ```ignore (copied apps have no `runecn` crate)"
+    remediation: "Change `/// ```rust` to `/// ```ignore`."
+
+  - id: border-needs-layout
+    languages: [rust]
+    elements: [ui-component]
+    severity: warning
+    any:
+      - pattern: "$EL.border($$$ARGS)"
+      - pattern: "$EL.border_sides($$$ARGS)"
+    notHas:
+      pattern: "$X.border_layout()"
+    notInside:
+      pattern: "$Y.border_layout()"
+      stopBy: "arguments"
+    message: "Tailwind borders take layout space; Rune borders do not without .border_layout()"
+    remediation: "Chain .border_layout(), or add `// polybound-ignore ast/border-needs-layout -- <reason>` for empty overlays."
+
+  - id: no-text-edit-focused-paint
+    languages: [rust]
+    elements: [ui-component]
+    severity: warning
+    pattern: "$EDIT.focused"
+    message: "Painting from TextEdit::focused lags one frame when Rune moves modal focus"
+    remediation: "Use Rune's .focus_ring(), .focus_border(), or .focus_within_ring() styles instead."
+    adr: "docs/parity.md#does-it-hold-up-for-overlays"
+
+sync:
+  agentsMd: "./AGENTS.md"
+  hooks: [claude-code, cursor]
