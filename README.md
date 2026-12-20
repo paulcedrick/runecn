@@ -1,11 +1,52 @@
 # runecn
 
-An experiment: can something like [shadcn/ui](https://ui.shadcn.com) exist for
-[Rune](https://github.com/anomalyco/rune), a pre-release native UI framework for Rust? It starts by
-rebuilding shadcn's foundational components and checking how closely they match the originals.
+[shadcn/ui](https://ui.shadcn.com)'s look and feel for native apps, in Rust, on
+[Rune](https://github.com/anomalyco/rune).
 
-So far: the theme and Button. [docs/components.md](docs/components.md) has the rest in build order,
-and [docs/parity.md](docs/parity.md) says how close Button is and what is still different.
+> [!WARNING]
+> **In progress.** This is an early experiment. Only the theme and Button exist, there is no
+> installer yet, and APIs will change without notice. Rune itself is pre-release.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png">
+  <img alt="The runecn gallery: Button in six variants, five states and four sizes" src="docs/images/gallery-light.png">
+</picture>
+
+The question it is trying to answer: can something like shadcn/ui exist for a native UI framework?
+The plan is shadcn's own model, where a CLI copies a component's source into your app and you own it
+from there. It starts by rebuilding shadcn's foundational components and checking how closely they
+match the originals.
+
+## Status
+
+| Part | State |
+| --- | --- |
+| Theme: shadcn's Nova style, neutral, light and dark | Done |
+| Button: 6 variants, 4 sizes, icons, hover, press, focus, disabled | Done |
+| Simple pieces: Badge, Card, Alert, Avatar and others | Next |
+| Form controls: Input, Checkbox, Switch, Slider and others | Planned |
+| Tabs, Collapsible, Accordion, Scroll Area | Planned |
+| Overlays: Dialog, Popover, Menu, Select, Toast and others | Planned |
+| Larger pieces: Table, Calendar, Sidebar and others | Planned |
+| CLI that copies components into an app | Later |
+
+[docs/components.md](docs/components.md) is the full checklist, in build order.
+[docs/parity.md](docs/parity.md) compares Button with shadcn's pixel by pixel and lists what still
+differs. So far the gallery has only been rendered without a display, on Linux; it hasn't been tried
+in a desktop window yet.
+
+## What using it looks like
+
+```rust
+use runecn::{theme, ui::button::{Button, ButtonVariant}};
+
+let k = theme::kit(false); // true for dark
+
+Button::new("Save").on_press(|s: &mut App| s.saved = true).build(&k);
+Button::icon(&ARROW_UP, "Submit").variant(ButtonVariant::Outline).build(&k);
+```
+
+## What's in here
 
 | Path | Holds |
 | --- | --- |
@@ -50,7 +91,11 @@ then the difference. Set `CHROMIUM` if Chromium or Chrome isn't on your `PATH`.
 - shadcn/ui: `b37b8de86abf8da35698ac8a0249118959330ed6` (2026-12-18, CLI 4.24.1), style Nova, base
   colour neutral, on Base UI. That is what `shadcn init --defaults` installs.
 
-## Third-party files
+## Credits
 
-The Geist font is under the SIL Open Font License (`crates/runecn/assets/fonts/Geist-OFL.txt`). The
-gallery's icons are from Lucide, under the ISC License.
+The design, and the values in the theme and components, come from
+[shadcn/ui](https://github.com/shadcn-ui/ui), under the MIT License. The Geist font is under the SIL
+Open Font License (`crates/runecn/assets/fonts/Geist-OFL.txt`). The gallery's icons are from
+[Lucide](https://lucide.dev), under the ISC License.
+
+runecn is not affiliated with shadcn/ui or Rune.
