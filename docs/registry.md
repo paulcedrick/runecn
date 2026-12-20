@@ -1,8 +1,8 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Steps 1 to 6 of the
-[build order](#build-order) are done: everything here works except what needs the repo to be public.
+app. The design is agreed and was tested with a throwaway script. Every step of the
+[build order](#build-order) is done.
 
 ```
 runecn add button
@@ -346,7 +346,7 @@ registry or a local folder; one app crate at a time.
 7. Add the MIT licence and make the repo public.
 8. Set up a daily check that the registry still builds on the newest Rune commit.
 
-Steps 1 to 7 are done.
+All of them are done. Step 8 is `.github/workflows/newest-rune.yml`.
 
 ## Sources
 
