@@ -15,6 +15,7 @@ use runecn::ui::empty::Empty;
 use runecn::ui::input::Input;
 use runecn::ui::kbd::{Kbd, KbdGroup};
 use runecn::ui::label::Label;
+use runecn::ui::select::{Select, SelectGroup, SelectItem, SelectSize};
 use runecn::ui::separator::Separator;
 use runecn::ui::skeleton::Skeleton;
 use runecn::ui::spinner::Spinner;
@@ -55,6 +56,8 @@ pages! {
     "empty", "Empty", empty;
     "input", "Input", input;
     "dialog", "Dialog", dialog;
+    "select", "Select", select;
+    "select-scroll", "Select, scrolling", select_scroll;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [
@@ -624,4 +627,135 @@ pub fn theme(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
         .child(section("Radius", radii, k))
         .child(section("Shadow", shadows, k))
         .child(section("Type", types, k))
+}
+
+fn items(items: &[(&str, &str)]) -> SelectGroup {
+    let items = items
+        .iter()
+        .map(|(value, label)| SelectItem::new(*value, *label));
+    SelectGroup::new().items(items)
+}
+
+fn select(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let mut states = col().gap(16.0);
+    for (name, look) in [
+        ("Rest", Look::Rest),
+        ("Hover", Look::Hover),
+        ("Focus", Look::Focus),
+        ("Disabled", Look::Disabled),
+        ("Invalid", Look::Rest),
+    ] {
+        let mut cell = |part: &str, value, size| {
+            Select::new(format!("{name}-{part}"))
+                .label("Fruit")
+                .placeholder("Select a fruit")
+                .value(value)
+                .group(items(&[("apple", "Apple")]))
+                .size(size)
+                .invalid(name == "Invalid")
+                .state(look)
+                .build(k, layer)
+                .w(144.0)
+        };
+        let cells = [
+            cell("empty", None, SelectSize::Default),
+            cell("chosen", Some("apple"), SelectSize::Default),
+            cell("small", Some("apple"), SelectSize::Sm),
+        ];
+        states = states.child(captioned(name, cells, k));
+    }
+
+    let fruit = Select::new("fruit")
+        .label("Fruit")
+        .placeholder("Select a fruit")
+        .value(s.fruit.as_deref())
+        .on_value_change(|s: &mut State, value| s.fruit = Some(value.to_owned()))
+        .open(s.select == Some("fruit"))
+        .on_open_change(|s: &mut State, open| s.select = open.then_some("fruit"))
+        .group(
+            items(&[
+                ("apple", "Apple"),
+                ("banana", "Banana"),
+                ("blueberry", "Blueberry"),
+            ])
+            .label("Fruits")
+            .item(SelectItem::new("grapes", "Grapes").disabled(true)),
+        )
+        .separator()
+        .group(items(&[("carrot", "Carrot"), ("leek", "Leek")]).label("Vegetables"))
+        .build(k, layer);
+    col()
+        .gap(32.0)
+        .child(section("States", states, k))
+        .child(section("Open it", row().pt(64.0).child(fruit.w(192.0)), k))
+}
+
+const TIMEZONES: [(&str, &[(&str, &str)]); 5] = [
+    (
+        "North America",
+        &[
+            ("est", "Eastern Standard Time"),
+            ("cst", "Central Standard Time"),
+            ("mst", "Mountain Standard Time"),
+            ("pst", "Pacific Standard Time"),
+            ("akst", "Alaska Standard Time"),
+            ("hst", "Hawaii Standard Time"),
+        ],
+    ),
+    (
+        "Europe & Africa",
+        &[
+            ("gmt", "Greenwich Mean Time"),
+            ("cet", "Central European Time"),
+            ("eet", "Eastern European Time"),
+            ("west", "Western European Summer Time"),
+            ("cat", "Central Africa Time"),
+            ("eat", "East Africa Time"),
+        ],
+    ),
+    (
+        "Asia",
+        &[
+            ("msk", "Moscow Time"),
+            ("ist", "India Standard Time"),
+            ("cst_china", "China Standard Time"),
+            ("jst", "Japan Standard Time"),
+            ("kst", "Korea Standard Time"),
+            ("ist_indonesia", "Indonesia Central Standard Time"),
+        ],
+    ),
+    (
+        "Australia & Pacific",
+        &[
+            ("awst", "Australian Western Standard Time"),
+            ("acst", "Australian Central Standard Time"),
+            ("aest", "Australian Eastern Standard Time"),
+            ("nzst", "New Zealand Standard Time"),
+            ("fjt", "Fiji Time"),
+        ],
+    ),
+    (
+        "South America",
+        &[
+            ("art", "Argentina Time"),
+            ("bot", "Bolivia Time"),
+            ("brt", "Brasilia Time"),
+            ("clt", "Chile Standard Time"),
+        ],
+    ),
+];
+
+fn select_scroll(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let mut timezone = Select::new("timezone")
+        .label("Timezone")
+        .placeholder("Select a timezone")
+        .value(s.timezone.as_deref())
+        .on_value_change(|s: &mut State, value| s.timezone = Some(value.to_owned()))
+        .open(s.select == Some("timezone"))
+        .on_open_change(|s: &mut State, open| s.select = open.then_some("timezone"));
+    for (region, zones) in TIMEZONES {
+        timezone = timezone.group(items(zones).label(region));
+    }
+    let timezone = timezone.build(k, layer).w(288.0);
+    section("A long list", row().pt(224.0).child(timezone), k)
 }

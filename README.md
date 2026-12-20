@@ -4,7 +4,7 @@
 [Rune](https://github.com/anomalyco/rune).
 
 > [!WARNING]
-> **In progress.** This is an early experiment. It has 14 components so far, and APIs will change
+> **In progress.** This is an early experiment. It has 15 components so far, and APIs will change
 > without notice. Rune itself is pre-release.
 
 <picture>
@@ -23,10 +23,10 @@ match the originals.
 | Theme: shadcn's Nova style, neutral, light and dark | Done |
 | Button: 6 variants, 4 sizes, icons, hover, press, focus, disabled | Done |
 | Badge, Separator, Label, Kbd, Card, Alert, Skeleton, Spinner, Avatar, Aspect Ratio, Empty | Done |
-| Input, Dialog | Done |
+| Input, Dialog, Select | Done |
 | Other form controls: Checkbox, Switch, Slider and others | Next |
 | Tabs, Collapsible, Accordion, Scroll Area | Planned |
-| Other overlays: Popover, Menu, Select, Toast and others | Planned |
+| Other overlays: Popover, Menu, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
 | CLI that copies components into an app | Done, tried on Linux only. [How it works](docs/registry.md) |
 

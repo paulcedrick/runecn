@@ -12,6 +12,7 @@ pub mod geist;
 pub mod input;
 pub mod kbd;
 pub mod label;
+pub mod select;
 pub mod separator;
 pub mod skeleton;
 pub mod spinner;

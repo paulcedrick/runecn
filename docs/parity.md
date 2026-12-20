@@ -108,6 +108,31 @@ Left out:
   See below.
 - `DialogClose` as a part of its own: any Button whose handler closes the dialog does the same.
 
+## Select
+
+Every box edge lands on the same device pixel, for the trigger in each state and for two open lists, a
+short one and one that has to scroll. Flat areas are at most 1 apart out of 255, and no pixel more than
+73, on glyph edges.
+
+Where the list goes was worked out from Base UI's source and from tests here. It has not been compared
+with the live library in a browser.
+
+| Difference | Why |
+| --- | --- |
+| A list cut off by the window keeps its height as it scrolls | Base UI's grows until it fills the window. |
+| Resizing the window refits the open list | Base UI closes it. |
+| The arrow keys skip disabled items | Base UI stops on them, but won't choose them. Rune's lists skip them. |
+| A label too long for the list ends in "…" | shadcn cuts it off mid-letter. |
+| The focus border and ring appear at once | As on Input and Button. |
+
+Left out:
+
+- Typing on the closed trigger to change the value. Open the list first.
+- Icons and other content inside an item: an item is its label.
+- Choosing several items.
+- `SelectContent`'s `side` and `align`. `.align_item_with_trigger(false)` is there; the list then goes
+  below the trigger, or above it where there is no room.
+
 ## Built on `rune-headless`, not `rune-kit`
 
 Each component paints itself and takes behaviour from `rune-headless`. Button was the test.
@@ -166,7 +191,11 @@ shadcn needs none of these four for a simple dialog, because React components ho
 themselves. `rune-kit` asks for the same four: they come from Rune's model, where a view is a function of
 the app's state, not from building on `rune-headless`.
 
-Three things to know when writing the next overlay:
+Select holds up too, though it is longer, at 655 lines. Opening, moving through the list, finding an
+item by typing, closing, and handing focus back all come from `rune-headless` and Rune. What we wrote
+beyond paint is what neither has: laying the chosen item over the trigger, and the two scroll buttons.
+
+Four things to know when writing the next overlay:
 
 - Put the transition on the outermost element you hand over. Rune plays an exit only there, and an
   ancestor's default fade hides a child's own.
@@ -174,6 +203,8 @@ Three things to know when writing the next overlay:
   when an overlay opens without rebuilding the view, so it is a step behind. Use the `focus_*` styles.
 - Focus rings follow the browser's rules without help: after a press, a dialog that opens on a field
   shows the field's ring, and one that opens on a button shows none until a key is used.
+- `memo::window_layout(key)` says where the trigger is while the view is being built. It is `None` the
+  first time, and Rune builds the view again once it knows.
 
 `theme::kit` still fills in Rune's `Kit`, so an app can use a `rune-kit` component we haven't
 rebuilt and have it look at home. Only Button has been looked at that way.

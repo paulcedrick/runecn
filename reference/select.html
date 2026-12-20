@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  shadcn's Select in a browser, open on a page laid out like the gallery's so the two can be diffed.
+  Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Select reference</title>
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="select.css">
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script src="select.js"></script>
+<script>
+const states = { Rest: "", Hover: "", Focus: "", Disabled: "disabled", Invalid: "aria-invalid=true" }
+page(
+  section("States", Object.entries(states).map(([name, attrs]) => {
+    const cls = name.toLowerCase()
+    return row(name, [
+      trigger("Select a fruit", `${cls} placeholder`, attrs), trigger("Apple", cls, attrs), trigger("Apple", `${cls} small`, attrs),
+    ])
+  }).join("")),
+  section("Open it", `<div class="row" style="padding-top: 64px">${trigger("Blueberry", "open", "", 192)}</div>`),
+)
+document.fonts.ready.then(() => openOver(
+  document.querySelector(".open"),
+  group("Fruits", ["Apple", "Banana", "Blueberry", "!Grapes"], "Blueberry")
+    + `<div class="separator"></div>` + group("Vegetables", ["Carrot", "Leek"]),
+))
+</script>

@@ -87,6 +87,10 @@ impl Spoken {
         self.0["name"].as_str().unwrap_or_default()
     }
 
+    pub fn value(&self) -> &str {
+        self.0["value"].as_str().unwrap_or_default()
+    }
+
     pub fn description(&self) -> &str {
         self.0["description"].as_str().unwrap_or_default()
     }

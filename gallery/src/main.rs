@@ -21,6 +21,10 @@ pub struct State {
     pub dialog: Option<&'static str>,
     pub name: TextEdit,
     pub username: TextEdit,
+    /// The open select, by its key.
+    pub select: Option<&'static str>,
+    pub fruit: Option<String>,
+    pub timezone: Option<String>,
     images: Option<Images>,
     /// Drawing one scene to a file, so its pictures have to be ready.
     scene: bool,
@@ -37,6 +41,9 @@ impl State {
             dialog: None,
             name: TextEdit::new("Ada Lovelace"),
             username: TextEdit::new("@ada"),
+            select: None,
+            fruit: Some("blueberry".into()),
+            timezone: Some("eat".into()),
             images: None,
             scene: false,
         }
@@ -44,8 +51,11 @@ impl State {
 
     fn show(&mut self, page: &'static str, dark: bool) {
         (self.page, self.dark, self.scene) = (page, Some(dark), true);
-        if page == "dialog" {
-            self.dialog = Some("edit-profile");
+        match page {
+            "dialog" => self.dialog = Some("edit-profile"),
+            "select" => self.select = Some("fruit"),
+            "select-scroll" => self.select = Some("timezone"),
+            _ => {}
         }
     }
 

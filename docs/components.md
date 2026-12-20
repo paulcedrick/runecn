@@ -26,6 +26,7 @@ take it from the kit's source.
 | [x] Empty | looks only | none |
 | [x] Input | `TextField` | `TextInput` |
 | [x] Dialog | `Dialog` | `Dialog` |
+| [x] Select | `Select` | `Select` |
 
 ## 1. Form controls
 
@@ -67,7 +68,6 @@ Dialog came first: it settled the backdrop, layering, and enter and exit motion 
 | [ ] Hover Card | `HoverCard` | `HoverCard` |
 | [ ] Dropdown Menu | `Menu` | `Menu` |
 | [ ] Context Menu | `Menu` | `context_menu` |
-| [ ] Select | `Select` | `Select` |
 | [ ] Combobox | `Combobox` | `Combobox` |
 | [ ] Command | `Combobox` covers filtering and keys | `PopupList` |
 | [ ] Toast | `Toast`, `ToastRegion` | `Toast`, `ToastRegion` |

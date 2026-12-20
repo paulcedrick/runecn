@@ -296,6 +296,32 @@
       }
     },
     {
+      "name": "select",
+      "type": "registry:item",
+      "title": "Select, its groups and its items",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/select.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/select.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "separator",
       "type": "registry:item",
       "title": "Separator",
