@@ -1,7 +1,7 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. This is a design, tested with a throwaway script; none of it is built yet.
+app. The design is agreed and was tested with a throwaway script; none of it is built yet.
 
 ```
 runecn add button
@@ -26,7 +26,7 @@ Three rules hold the rest together:
 
 ## Decisions
 
-| | Question | Recommended | Main alternative |
+| | Question | Decision | Main alternative |
 | --- | --- | --- | --- |
 | 1 | Item format | shadcn's `registry.json`, with Rust details under `meta.rune` | Our own format |
 | 2 | Editing a project | Plan everything first; stop on a conflict | Ask about each file, as shadcn does |
@@ -155,8 +155,8 @@ any old commit, which updates need. A local folder works too, for trying changes
 | `shadcn view paulcedrick/runecn/button` | Through the GitHub CLI's login | Works |
 | `cargo install --git` for the CLI | With access | Works |
 
-Before it goes public the repo needs a licence. Without one, nobody has permission to use what they
-copy.
+The repo goes public under the MIT licence once `add` works. Until it has a licence, nobody has
+permission to use what they copy.
 
 *Alternative: publish JSON files on a website.* shadcn's main registry does this. It means a site to run,
 it can't serve the private repo without its own login, and text JSON can't hold the font.
@@ -315,8 +315,7 @@ registry or a local folder; one app crate at a time.
 
 ## Build order
 
-1. Rearrange `ui/` as in decision 3, after the simple components are merged, and update `CLAUDE.md` to
-   match.
+1. Rearrange `ui/` as in decision 3, and update `CLAUDE.md` to match.
 2. Add `crates/runecn-cli` with `build`, commit the generated `registry.json`, and add the test that
    keeps it current.
 3. Write `init` and `add` for a clean app, with `--dry-run`. Test them by making an app and running
@@ -324,7 +323,7 @@ registry or a local folder; one app crate at a time.
 4. Add merging: `update`, `diff`, and the existing-file rules for `add`.
 5. Handle Rune versions: the warning, `--at`, and the advice when `cargo check` fails.
 6. Add the `rune-cn` name and the install steps in the README.
-7. Add a licence, then make the repo public.
+7. Add the MIT licence, then make the repo public.
 8. Set up a daily check that the registry still builds on the newest Rune commit.
 
 Steps 1 to 6 work while the repo is private.
