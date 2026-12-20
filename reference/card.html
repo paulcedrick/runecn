@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  shadcn's Card in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Card" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/card.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Card reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.card {
+  --card-spacing: 16px;
+  display: flex; flex-direction: column; gap: var(--card-spacing); overflow: hidden; padding: var(--card-spacing) 0;
+  border-radius: calc(var(--radius) * 1.4); background: var(--card); color: var(--card-foreground); font-size: 14px; line-height: 20px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.card.small { --card-spacing: 12px; }
+.card:has(.card-footer) { padding-bottom: 0; }
+.card:has(> img:first-child) { padding-top: 0; }
+.card-header { display: grid; grid-auto-rows: min-content; align-items: start; gap: 4px; padding: 0 var(--card-spacing); }
+.card-header:has(.card-action) { grid-template-columns: 1fr auto; }
+.card-header:has(.card-description) { grid-template-rows: auto auto; }
+.card-title { font-size: 16px; line-height: 1.375; font-weight: 500; }
+.small .card-title { font-size: 14px; }
+.card-description { color: var(--muted-foreground); }
+.card-action { grid-column-start: 2; grid-row: 1 / span 2; align-self: start; justify-self: end; }
+.card-content { padding: 0 var(--card-spacing); }
+.card-footer { display: flex; align-items: center; padding: var(--card-spacing); border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+page(
+  section("Sizes", `<div style="display: flex; gap: 16px; align-items: start">
+    <div class="card" style="width: 312px">
+      <div class="card-header"><div class="card-title">Plan</div><div class="card-description">You are on the free plan.</div>
+        <div class="card-action"><button class="btn outline sm">Compare</button></div></div>
+      <div class="card-content">3 of 5 projects used this month.</div>
+      <div class="card-footer"><button class="btn default">Upgrade</button></div>
+    </div>
+    <div class="card small" style="width: 312px">
+      <div class="card-header"><div class="card-title">Scheduled reports</div><div class="card-description">Weekly snapshots. No more manual exports.</div></div>
+      <div class="card-content">Send them to a channel or to a teammate.</div>
+      <div class="card-footer"><button class="btn outline sm">Set up</button></div>
+    </div></div>`),
+  section("With an image", `<div class="card" style="width: 312px">
+    <img src="../gallery/assets/cover.png" style="aspect-ratio: 16 / 9; width: 100%">
+    <div class="card-header"><div class="card-title">Design systems meetup</div><div class="card-description">A practical talk on component APIs.</div></div>
+    <div class="card-footer"><button class="btn default">View event</button></div></div>`),
+)
+</script>

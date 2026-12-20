@@ -4,12 +4,12 @@
 [Rune](https://github.com/anomalyco/rune).
 
 > [!WARNING]
-> **In progress.** This is an early experiment. Only the theme and Button exist, there is no
-> installer yet, and APIs will change without notice. Rune itself is pre-release.
+> **In progress.** This is an early experiment. It has 12 components so far, there is no installer
+> yet, and APIs will change without notice. Rune itself is pre-release.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png">
-  <img alt="The runecn gallery: Button in six variants, five states and four sizes" src="docs/images/gallery-light.png">
+  <img alt="The runecn gallery: three cards with buttons, one of them with a picture" src="docs/images/gallery-light.png">
 </picture>
 
 The question it is trying to answer: can something like shadcn/ui exist for a native UI framework?
@@ -23,16 +23,16 @@ match the originals.
 | --- | --- |
 | Theme: shadcn's Nova style, neutral, light and dark | Done |
 | Button: 6 variants, 4 sizes, icons, hover, press, focus, disabled | Done |
-| Simple pieces: Badge, Card, Alert, Avatar and others | Next |
-| Form controls: Input, Checkbox, Switch, Slider and others | Planned |
+| Badge, Separator, Label, Kbd, Card, Alert, Skeleton, Spinner, Avatar, Aspect Ratio, Empty | Done |
+| Form controls: Input, Checkbox, Switch, Slider and others | Next |
 | Tabs, Collapsible, Accordion, Scroll Area | Planned |
 | Overlays: Dialog, Popover, Menu, Select, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
 | CLI that copies components into an app | Later |
 
 [docs/components.md](docs/components.md) is the full checklist, in build order.
-[docs/parity.md](docs/parity.md) compares Button with shadcn's pixel by pixel and lists what still
-differs. So far the gallery has only been rendered without a display, on Linux; it hasn't been tried
+[docs/parity.md](docs/parity.md) compares each component with shadcn's pixel by pixel and lists what
+still differs. So far the gallery has only been rendered without a display, on Linux; it hasn't been tried
 in a desktop window yet.
 
 ## What using it looks like
@@ -72,7 +72,7 @@ cargo run -- --snap button-dark.png --scene button-dark --settle
 cargo run -- --snap theme-light.png --scene theme-light --settle --size 880x960
 ```
 
-Scenes: `theme-light`, `theme-dark`, `button-light`, `button-dark`. This needs no GPU.
+Every page has a `-light` and a `-dark` scene: `card-light`, `aspect-ratio-dark`. This needs no GPU.
 `cargo run -- --help` lists the other flags, such as `--script` for scripted input.
 
 ## Compare with shadcn

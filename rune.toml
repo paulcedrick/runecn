@@ -1,4 +1,4 @@
 [dev]
-patch = ["gallery/src/view.rs", "crates/runecn/src/ui/*.rs"]
+patch = ["gallery/src/view.rs", "gallery/src/pages.rs", "crates/runecn/src/ui/*.rs"]
 features = []
 bin = "gallery"

@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  shadcn's Kbd in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Kbd" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/kbd.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Kbd reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+kbd { font-family: inherit; }
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center; user-select: none;
+  height: 20px; width: fit-content; min-width: 20px; gap: 4px; padding: 0 4px; border-radius: calc(var(--radius) * 0.6);
+  background: var(--muted); color: var(--muted-foreground); font-size: 12px; line-height: 16px; font-weight: 500;
+}
+.kbd svg { width: 12px; height: 12px; }
+.group { display: inline-flex; align-items: center; gap: 4px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const kbd = (key) => `<kbd class="kbd">${key}</kbd>`
+page(
+  section("Keys", `<div class="row">${["K", "Esc", "Ctrl + B", icons.arrowUp].map(kbd).join("")}</div>`),
+  section("Group", `<kbd class="group">${["Ctrl", "Shift", "P"].map(kbd).join("")}</kbd>`),
+)
+</script>

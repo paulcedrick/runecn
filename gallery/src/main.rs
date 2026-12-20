@@ -4,39 +4,79 @@
 //! scene to a PNG with no display.
 
 mod icons;
+mod pages;
 mod view;
 
-use rune::AppSpec;
+use rune::{AppSpec, Image, ImageCache, Waker};
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-pub enum Page {
-    Theme,
-    #[default]
-    Button,
-}
-
-#[derive(Default)]
 pub struct State {
-    pub page: Page,
+    /// A name from `pages::PAGES`.
+    pub page: &'static str,
     /// `None` follows the system.
     pub dark: Option<bool>,
     pub presses: u32,
+    images: Option<Images>,
+    /// Drawing one scene to a file, so its pictures have to be ready.
+    scene: bool,
 }
 
-fn scene(s: &mut State, page: Page, dark: bool) {
-    (s.page, s.dark) = (page, Some(dark));
+impl State {
+    fn new() -> Self {
+        Self {
+            page: "button",
+            dark: None,
+            presses: 0,
+            images: None,
+            scene: false,
+        }
+    }
+
+    fn show(&mut self, page: &'static str, dark: bool) {
+        (self.page, self.dark, self.scene) = (page, Some(dark), true);
+    }
+
+    /// Runs after `show`.
+    fn setup(&mut self, waker: Waker) {
+        let images = Images::load(waker);
+        if self.scene {
+            for image in images.faces.iter().chain([&images.cover]) {
+                image.wait().expect("a built-in picture decodes");
+            }
+        }
+        self.images = Some(images);
+    }
+
+    pub fn images(&self) -> &Images {
+        self.images.as_ref().expect("loaded in setup")
+    }
+}
+
+/// Plain gradients, standing in for photos. They decode in the background, then wake the window.
+pub struct Images {
+    pub faces: [Image; 3],
+    pub cover: Image,
+}
+
+impl Images {
+    fn load(waker: Waker) -> Self {
+        let cache = ImageCache::new(waker);
+        Self {
+            faces: [
+                cache.load(include_bytes!("../assets/face-1.png").as_slice()),
+                cache.load(include_bytes!("../assets/face-2.png").as_slice()),
+                cache.load(include_bytes!("../assets/face-3.png").as_slice()),
+            ],
+            cover: cache.load(include_bytes!("../assets/cover.png").as_slice()),
+        }
+    }
 }
 
 fn main() {
     rune::run(AppSpec::<State> {
-        scenes: &[
-            ("theme-light", |s| scene(s, Page::Theme, false)),
-            ("theme-dark", |s| scene(s, Page::Theme, true)),
-            ("button-light", |s| scene(s, Page::Button, false)),
-            ("button-dark", |s| scene(s, Page::Button, true)),
-        ],
+        scenes: pages::SCENES,
+        setup: Some(State::setup),
         fonts: runecn::FONTS,
         families: runecn::FAMILIES,
-        ..AppSpec::new("runecn", (880.0, 720.0), State::default, view::view)
+        ..AppSpec::new("runecn", (880.0, 720.0), State::new, view::view)
     });
 }

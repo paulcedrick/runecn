@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  shadcn's Alert in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Alert" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/alert.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Alert reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.alert {
+  position: relative; display: grid; width: 100%; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card); color: var(--card-foreground); text-align: left; font-size: 14px; line-height: 20px;
+}
+.alert:has(.alert-action) { padding-right: 72px; }
+.alert:has(> svg) { grid-template-columns: auto 1fr; column-gap: 8px; }
+.alert > svg { grid-row: span 2; translate: 0 2px; width: 16px; height: 16px; }
+.alert.bad { color: var(--destructive); }
+.alert-title { font-weight: 500; }
+.alert-description { color: var(--muted-foreground); text-wrap: pretty; }
+.bad .alert-description { color: color-mix(in oklab, var(--destructive) 90%, transparent); }
+.alert:has(> svg) .alert-title { grid-column-start: 2; }
+.alert-action { position: absolute; top: 8px; right: 8px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const title = (s) => `<div class="alert-title">${s}</div>`
+const description = (s) => `<div class="alert-description">${s}</div>`
+const alerts = [
+  icons.circleCheck + title("Payment successful") + description("A receipt has been sent to your email address."),
+  icons.circleAlert + title("Payment failed") + description("Your payment could not be processed. Please check your payment method and try again."),
+  title("Dark mode is now available") + description("Enable it under your profile settings to get started.") +
+    `<div class="alert-action"><button class="btn default xs">Enable</button></div>`,
+  icons.circleCheck + title("Your changes have been saved."),
+  description("This one has only a description."),
+]
+page(section("Alerts", `<div style="width: 448px; display: grid; gap: 16px">${alerts.map((a, i) =>
+  `<div class="alert ${i === 1 ? "bad" : ""}">${a}</div>`).join("")}</div>`))
+</script>

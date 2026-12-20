@@ -1,0 +1,21 @@
+<!doctype html>
+<!--
+  shadcn's Aspect Ratio in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is the classes in bases/base/ui/aspect-ratio.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Aspect Ratio reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.aspect-ratio { position: relative; aspect-ratio: var(--ratio); }
+.aspect-ratio img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+page(section("16:9, 1:1 and 9:16", `<div style="display: flex; gap: 16px; align-items: start">${[["16 / 9", 320], ["1", 160], ["9 / 16", 96]].map(([ratio, w]) =>
+  `<div class="aspect-ratio" style="--ratio: ${ratio}; width: ${w}px"><img src="../gallery/assets/cover.png"></div>`).join("")}</div>`))
+</script>
