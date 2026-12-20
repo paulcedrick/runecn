@@ -7,9 +7,10 @@ use runecn::ui::label::Label;
 use runecn::ui::radio_group::RadioGroup;
 use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
+use runecn::ui::toggle::{Toggle, ToggleSize, ToggleVariant};
 
-use crate::State;
 use crate::view::{captioned, section};
+use crate::{State, icons};
 
 #[derive(Default)]
 pub struct Form {
@@ -17,6 +18,7 @@ pub struct Form {
     pub terms: bool,
     pub airplane: bool,
     pub density: Option<String>,
+    pub saved: bool,
 }
 
 /// The looks a control without a hover one has.
@@ -164,4 +166,58 @@ pub fn radio_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
         .gap(32.0)
         .child(section("States", col().gap(16.0).children(states), k))
         .child(section("With labels", live, k))
+}
+
+/// The looks a control with a hover one has.
+const HOVER_LOOKS: [(&str, Look, bool); 5] = [
+    ("rest", Look::Rest, false),
+    ("hover", Look::Hover, false),
+    ("focus", Look::Focus, false),
+    ("disabled", Look::Disabled, false),
+    ("invalid", Look::Rest, true),
+];
+const TOGGLE_VARIANTS: [ToggleVariant; 2] = [ToggleVariant::Default, ToggleVariant::Outline];
+const TOGGLE_SIZES: [(&str, ToggleSize); 3] = [
+    ("sm", ToggleSize::Sm),
+    ("default", ToggleSize::Default),
+    ("lg", ToggleSize::Lg),
+];
+
+pub fn toggle(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let states = HOVER_LOOKS.map(|(name, look, invalid)| {
+        let toggles = TOGGLE_VARIANTS.map(|variant| {
+            [false, true].map(|pressed| {
+                Toggle::icon(&icons::BOLD, "Bold", pressed)
+                    .variant(variant)
+                    .state(look)
+                    .invalid(invalid)
+                    .build(k)
+            })
+        });
+        captioned(name, toggles.into_iter().flatten(), k)
+    });
+    let sizes = TOGGLE_SIZES.map(|(name, size)| {
+        let new = |toggle: Toggle| toggle.variant(ToggleVariant::Outline).size(size).build(k);
+        captioned(
+            name,
+            [
+                new(Toggle::icon(&icons::BOLD, "Bold", false)),
+                new(Toggle::new("Italic", false)),
+                new(Toggle::new("Italic", false).icon_start(&icons::ITALIC)),
+                new(Toggle::new("Italic", false).icon_end(&icons::ITALIC)),
+            ],
+            k,
+        )
+    });
+    let live = Toggle::new("Bookmark", s.form.saved)
+        .icon_start(&icons::BOOKMARK)
+        .variant(ToggleVariant::Outline)
+        .on_pressed_change(|s: &mut State, pressed| s.form.saved = pressed)
+        .build(k)
+        .key("bookmark");
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("Sizes", col().gap(16.0).children(sizes), k))
+        .child(section("Live", row().child(live), k))
 }

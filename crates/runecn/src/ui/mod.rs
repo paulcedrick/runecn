@@ -21,3 +21,4 @@ pub mod spinner;
 pub mod switch;
 pub mod textarea;
 pub mod theme;
+pub mod toggle;

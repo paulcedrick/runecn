@@ -149,6 +149,25 @@ pub const TRANSITION_SPRING: Spring = Spring::from_motion(0.15, 0.0);
 /// Width of the `focus-visible:ring-3` halo, drawn outside the control's border.
 pub const RING_WIDTH: f32 = 3.0;
 
+/// The focus ring of a control that touches the next one, as in a group with joined items. Rune paints
+/// siblings in order, so a ring on the control itself would be covered on one side; shadcn lifts the
+/// control with `focus-visible:z-10`.
+///
+/// Make it a child of the control. `borders` and `corners` are the control's own.
+pub fn raised_ring(borders: [f32; 4], corners: [f32; 4], color: Color, forced: bool) -> El {
+    let [top, right, bottom, left] = borders.map(|width| Some(-width));
+    let ring = el()
+        .pin(left, top, right, bottom)
+        .corners(corners)
+        .raise()
+        .focus_ring(RING_WIDTH, 0.0, color);
+    if forced {
+        ring.outline(RING_WIDTH, 0.0, color)
+    } else {
+        ring
+    }
+}
+
 /// `underline-offset-4`, measured from the baseline.
 const UNDERLINE_OFFSET: f32 = 4.0;
 /// Where Geist draws an underline below the baseline, in ems. Rune adds its offset to this; CSS

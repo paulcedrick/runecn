@@ -521,6 +521,32 @@
           }
         }
       }
+    },
+    {
+      "name": "toggle",
+      "type": "registry:item",
+      "title": "Toggle",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/toggle.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/toggle.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
     }
   ]
 }

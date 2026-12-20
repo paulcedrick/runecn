@@ -125,6 +125,13 @@ no pixel more than 89, on glyph edges. Nothing moves or fades, which is how shad
 The arrow keys choose the next item as they reach it, skip disabled ones, and go round from the last to
 the first, as Base UI's do.
 
+## Toggle
+
+Every box edge and ring lands on the same device pixel, for both variants and all three sizes. Flat
+areas are at most 1 apart out of 255, and no pixel more than 102, on glyph edges. Hover fades with
+shadcn's 150 ms curve. A change of `pressed` takes a spring of the same length, as on Checkbox, and the
+focus look appears at once.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device
