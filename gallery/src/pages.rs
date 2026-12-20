@@ -10,6 +10,7 @@ use runecn::ui::avatar::{Avatar, AvatarBadge, AvatarGroup, AvatarSize};
 use runecn::ui::badge::{Badge, BadgeVariant};
 use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
 use runecn::ui::card::{Card, CardHeader, CardSize};
+use runecn::ui::dialog::{Dialog, DialogFooter, DialogHeader};
 use runecn::ui::empty::Empty;
 use runecn::ui::input::Input;
 use runecn::ui::kbd::{Kbd, KbdGroup};
@@ -24,7 +25,8 @@ use crate::{State, icons};
 pub struct Page {
     pub name: &'static str,
     pub title: &'static str,
-    pub view: fn(&State, &Kit) -> El,
+    /// The last argument takes what floats above the page.
+    pub view: fn(&State, &Kit, &mut Vec<El>) -> El,
 }
 
 macro_rules! pages {
@@ -52,6 +54,7 @@ pages! {
     "aspect-ratio", "Aspect Ratio", aspect_ratio;
     "empty", "Empty", empty;
     "input", "Input", input;
+    "dialog", "Dialog", dialog;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [
@@ -78,7 +81,7 @@ const STATES: [(&str, Look); 5] = [
     ("disabled", Look::Disabled),
 ];
 
-pub fn button(s: &State, k: &Kit) -> El {
+pub fn button(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let states = col().gap(16.0).children(STATES.map(|(name, look)| {
         row()
             .gap(16.0)
@@ -124,7 +127,7 @@ pub fn button(s: &State, k: &Kit) -> El {
         .child(section("Live", live, k))
 }
 
-fn badge(_: &State, k: &Kit) -> El {
+fn badge(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let variants = [
         ("Default", BadgeVariant::Default),
         ("Secondary", BadgeVariant::Secondary),
@@ -157,7 +160,7 @@ fn badge(_: &State, k: &Kit) -> El {
         .child(section("With an icon", icons, k))
 }
 
-fn separator(_: &State, k: &Kit) -> El {
+fn separator(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let line = |s: &str| text(s).font(theme::TEXT_SM).color(t.foreground);
     let horizontal = col()
@@ -181,7 +184,7 @@ fn separator(_: &State, k: &Kit) -> El {
         .child(section("Vertical", vertical, k))
 }
 
-fn label(_: &State, k: &Kit) -> El {
+fn label(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     col()
         .gap(32.0)
         .child(section("Label", Label::new("Email address").build(k), k))
@@ -192,7 +195,7 @@ fn label(_: &State, k: &Kit) -> El {
         ))
 }
 
-fn kbd(_: &State, k: &Kit) -> El {
+fn kbd(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let keys = row().gap(16.0).children([
         Kbd::new("K").build(k),
         Kbd::new("Esc").build(k),
@@ -206,7 +209,7 @@ fn kbd(_: &State, k: &Kit) -> El {
         .child(section("Group", group, k))
 }
 
-fn card(s: &State, k: &Kit) -> El {
+fn card(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let body = |s: &str| text(s).font(theme::TEXT_SM).color(t.card_foreground).wrap();
     let plan = Card::new()
@@ -256,7 +259,7 @@ fn card(s: &State, k: &Kit) -> El {
         .child(section("With an image", meetup.build(k).w(312.0), k))
 }
 
-fn alert(_: &State, k: &Kit) -> El {
+fn alert(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let alerts = [
         Alert::new()
             .icon(&icons::CIRCLE_CHECK)
@@ -285,7 +288,7 @@ fn alert(_: &State, k: &Kit) -> El {
     section("Alerts", alerts, k)
 }
 
-fn skeleton(_: &State, k: &Kit) -> El {
+fn skeleton(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let bar = |w: f32| Skeleton::new().build(k).size(w, 16.0);
     let person = row()
         .gap(16.0)
@@ -303,7 +306,7 @@ fn skeleton(_: &State, k: &Kit) -> El {
         .child(section("A card", card, k))
 }
 
-fn spinner(_: &State, k: &Kit) -> El {
+fn spinner(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let sizes = row()
         .gap(24.0)
         .items_center()
@@ -311,7 +314,7 @@ fn spinner(_: &State, k: &Kit) -> El {
     section("Sizes", sizes, k)
 }
 
-fn avatar(s: &State, k: &Kit) -> El {
+fn avatar(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let sizes = [AvatarSize::Sm, AvatarSize::Default, AvatarSize::Lg];
     let faces = &s.images().faces;
     let people = || {
@@ -368,7 +371,7 @@ fn avatar(s: &State, k: &Kit) -> El {
         ))
 }
 
-fn aspect_ratio(s: &State, k: &Kit) -> El {
+fn aspect_ratio(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let picture = |ratio: f32, width: f32| {
         let cover = el()
@@ -385,7 +388,7 @@ fn aspect_ratio(s: &State, k: &Kit) -> El {
     section("16:9, 1:1 and 9:16", row, k)
 }
 
-fn empty(s: &State, k: &Kit) -> El {
+fn empty(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let projects = Empty::new("No projects yet")
         .icon(&icons::FOLDER_CODE)
         .description(
@@ -417,7 +420,7 @@ fn empty(s: &State, k: &Kit) -> El {
         .child(section("Outlined, with an avatar", offline.build(k), k))
 }
 
-fn input(s: &State, k: &Kit) -> El {
+fn input(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let looks = [
         ("rest", Look::Rest, false),
         ("focus", Look::Focus, false),
@@ -456,7 +459,79 @@ fn input(s: &State, k: &Kit) -> El {
         .child(section("Live", named, k))
 }
 
-pub fn theme(_: &State, k: &Kit) -> El {
+fn dialog(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let t = k.ext::<Tokens>();
+    let trigger = |name: &'static str, label: &str| {
+        let button = Button::new(label)
+            .variant(ButtonVariant::Outline)
+            .on_press(move |s: &mut State| s.dialog = Some(name))
+            .build(k)
+            .key(name);
+        Dialog::trigger(button, s.dialog == Some(name))
+    };
+    let close = |s: &mut State| s.dialog = None;
+    let new = |name: &'static str| {
+        Dialog::new(format!("{name}-panel"))
+            .open(s.dialog == Some(name))
+            .on_close(close)
+    };
+    let body = |s: &str| text(s).font(theme::TEXT_SM).color(t.popover_foreground);
+
+    let name = Input::new(&s.name)
+        .labelled_by("name-label")
+        .on_edit(|s: &mut State| &mut s.name)
+        .build(k);
+    let username = Input::new(&s.username)
+        .labelled_by("username-label")
+        .on_edit(|s: &mut State| &mut s.username)
+        .build(k);
+    let field = |key: &str, label: &str, input: El| {
+        col()
+            .gap(12.0)
+            .child(Label::new(label).build(k).key(format!("{key}-label")))
+            .child(input.key(key))
+    };
+    new("edit-profile")
+        .header(
+            DialogHeader::new("Edit profile")
+                .description("Make changes to your profile here. Click save when you're done."),
+        )
+        .content(field("name", "Name", name))
+        .content(field("username", "Username", username))
+        .footer(
+            DialogFooter::new()
+                .child(
+                    Button::new("Cancel")
+                        .variant(ButtonVariant::Outline)
+                        .on_press(close)
+                        .build(k),
+                )
+                .child(Button::new("Save changes").on_press(close).build(k)),
+        )
+        .build(k, layer);
+    new("close-in-footer")
+        .header(
+            DialogHeader::new("No cross in the corner")
+                .description("The footer has the close button instead."),
+        )
+        .show_close_button(false)
+        .content(body("Escape and a press outside close it too."))
+        .footer(DialogFooter::new().show_close_button(true))
+        .build(k, layer);
+    new("no-footer")
+        .header(DialogHeader::new("Only a header"))
+        .content(body("A footer is optional.").wrap())
+        .build(k, layer);
+
+    let triggers = row()
+        .gap(16.0)
+        .child(trigger("edit-profile", "Edit profile"))
+        .child(trigger("close-in-footer", "Close in the footer"))
+        .child(trigger("no-footer", "No footer"));
+    section("Open one", triggers, k)
+}
+
+pub fn theme(_: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let t = k.ext::<Tokens>();
     let colors: [(&str, Color); 19] = [
         ("background", t.background),

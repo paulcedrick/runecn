@@ -91,6 +91,11 @@ impl Spoken {
         self.0["description"].as_str().unwrap_or_default()
     }
 
+    /// What pressing it opens, such as `dialog` or `listbox`.
+    pub fn opens(&self) -> &str {
+        self.0["hasPopup"].as_str().unwrap_or_default()
+    }
+
     pub fn is(&self, state: &str) -> bool {
         self.0["states"]
             .as_array()

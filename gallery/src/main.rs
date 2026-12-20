@@ -17,6 +17,10 @@ pub struct State {
     pub presses: u32,
     pub project: TextEdit,
     pub submitted: String,
+    /// The open dialog, by its trigger's key.
+    pub dialog: Option<&'static str>,
+    pub name: TextEdit,
+    pub username: TextEdit,
     images: Option<Images>,
     /// Drawing one scene to a file, so its pictures have to be ready.
     scene: bool,
@@ -30,6 +34,9 @@ impl State {
             presses: 0,
             project: TextEdit::default(),
             submitted: String::new(),
+            dialog: None,
+            name: TextEdit::new("Ada Lovelace"),
+            username: TextEdit::new("@ada"),
             images: None,
             scene: false,
         }
@@ -37,6 +44,9 @@ impl State {
 
     fn show(&mut self, page: &'static str, dark: bool) {
         (self.page, self.dark, self.scene) = (page, Some(dark), true);
+        if page == "dialog" {
+            self.dialog = Some("edit-profile");
+        }
     }
 
     /// Runs after `show`.

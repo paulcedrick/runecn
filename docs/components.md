@@ -25,6 +25,7 @@ take it from the kit's source.
 | [x] Aspect Ratio | looks only | `AspectRatio` is a media viewer type, not a component |
 | [x] Empty | looks only | none |
 | [x] Input | `TextField` | `TextInput` |
+| [x] Dialog | `Dialog` | `Dialog` |
 
 ## 1. Form controls
 
@@ -53,11 +54,11 @@ take it from the kit's source.
 
 ## 3. Overlays
 
-Dialog first: it settles the backdrop, layering, and enter and exit motion for the rest.
+Dialog came first: it settled the backdrop, layering, and enter and exit motion for the rest.
+[What it taught us](parity.md#does-it-hold-up-for-overlays).
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
-| [ ] Dialog | `Dialog` | `Dialog` |
 | [ ] Alert Dialog | `AlertDialog` | none |
 | [ ] Sheet | `Dialog`; `DrawerState` adds swiping, left and right only | `Drawer` |
 | [ ] Drawer | `SheetState` (bottom, with drag and detents), `DrawerState` (left, right) | `Sheet`, `Drawer` |

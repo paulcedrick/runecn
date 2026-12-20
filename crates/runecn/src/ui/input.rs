@@ -30,6 +30,7 @@ pub struct Input {
     field: headless::TextField,
     placeholder: String,
     labelled_by: Option<String>,
+    autofocus: bool,
     invalid: bool,
     state: State,
 }
@@ -40,6 +41,7 @@ impl Input {
             field: headless::TextField::input(edit, TEXT_SM),
             placeholder: String::new(),
             labelled_by: None,
+            autofocus: false,
             invalid: false,
             state: State::Rest,
         }
@@ -84,6 +86,12 @@ impl Input {
     /// The text can be selected and copied, not changed.
     pub fn read_only(mut self, read_only: bool) -> Self {
         self.field = self.field.read_only(read_only);
+        self
+    }
+
+    /// Takes focus when the dialog it is in opens, instead of the first field there.
+    pub fn autofocus(mut self) -> Self {
+        self.autofocus = true;
         self
     }
 
@@ -137,6 +145,9 @@ impl Input {
             .placeholder(self.placeholder, t.muted_foreground);
         if let Some(key) = self.labelled_by {
             editor = editor.labelled_by(key);
+        }
+        if self.autofocus {
+            editor = editor.autofocus();
         }
 
         let fill = match (k.dark, disabled) {

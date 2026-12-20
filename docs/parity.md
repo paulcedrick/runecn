@@ -88,6 +88,26 @@ Left out:
 - Pressing a Label to focus its Input. It comes with Field. `.labelled_by(..)` already gives the Input
   its Label's name.
 
+## Dialog
+
+The comparison has the dialog open over the gallery's page. Every box edge lands on the same device
+pixel, and inside the panel flat areas are at most 1 apart out of 255. The blurred page behind is at
+most 4 apart where it is flat. Opening and closing use shadcn's 100 ms and CSS's `ease`; a test checks
+that both are under way at 50 ms and over just after 100.
+
+| Difference | Why |
+| --- | --- |
+| The blur behind is very slightly different around text | Two approximations of the same 4 point blur. |
+| The footer's buttons are always in a row | shadcn stacks them in windows under 640 points. Set your own layout with one `.child(..)` if yours gets that narrow. |
+| A text field takes focus on opening before an earlier button does | Rune's modals look for a field first, Base UI for the first control of any kind. `.autofocus()` on the one you want overrides it. |
+
+Left out:
+
+- Underlined links inside the description, as in Alert and Empty.
+- Opening and closing itself. shadcn's Dialog can hold its own open state; here the app always does.
+  See below.
+- `DialogClose` as a part of its own: any Button whose handler closes the dialog does the same.
+
 ## Built on `rune-headless`, not `rune-kit`
 
 Each component paints itself and takes behaviour from `rune-headless`. Button was the test.
@@ -114,8 +134,46 @@ adds the role, name, Enter and Space, focus, and disabled handling. That is the 
 Base UI, and `rune-kit`'s Button is built on the same thing. It also suits copying source into an
 app: `button.rs` is one file that depends on the theme and on Rune.
 
-The cost is more code per component: about 336 lines for Button. It will be highest for the
-overlays, where the kit does a lot of layout. Dialog is the next one to test this on.
+The cost is more code per component: about 336 lines for Button.
+
+### Does it hold up for overlays?
+
+Yes. Dialog was the test, and it needed less of our own code than Button did.
+
+| | Comes from |
+| --- | --- |
+| Role, name and description for screen readers | `rune-headless` |
+| Closing on Escape and on a press outside | `rune-headless`, through Rune's `El::modal` |
+| Keeping Tab inside, and the page behind out of reach | Rune's `El::modal` |
+| Focus on opening, and back to the trigger on closing | Rune's `El::modal` |
+| Playing the exit after the app has dropped the dialog | Rune |
+| The panel, header, footer, close buttons, backdrop, sizes and timing | `dialog.rs` |
+
+`dialog.rs` is 281 lines, about a quarter of them comments and blanks. None of it handles focus or keys,
+except one call, `.preserve_focus_on_press(true)`, that keeps focus where it is when you press an empty
+part of the panel. `rune-kit`'s Dialog is about 1,200 lines with its documentation; it can also be dragged and
+resized.
+
+What an app writes for one dialog:
+
+1. A `bool` in its state.
+2. `.on_press(..)` on the trigger, to set it.
+3. `.open(..)` and `.on_close(..)` on the Dialog, to read and clear it.
+4. Once per window, not per dialog: `let mut layer = Vec::new()`, and
+   `rune_headless::root(page, layer)` around the page.
+
+shadcn needs none of these four for a simple dialog, because React components hold state and portal
+themselves. `rune-kit` asks for the same four: they come from Rune's model, where a view is a function of
+the app's state, not from building on `rune-headless`.
+
+Three things to know when writing the next overlay:
+
+- Put the transition on the outermost element you hand over. Rune plays an exit only there, and an
+  ancestor's default fade hides a child's own.
+- Don't paint from `TextEdit::focused`, or any other focus held in the app's state. Rune moves focus
+  when an overlay opens without rebuilding the view, so it is a step behind. Use the `focus_*` styles.
+- Focus rings follow the browser's rules without help: after a press, a dialog that opens on a field
+  shows the field's ring, and one that opens on a button shows none until a key is used.
 
 `theme::kit` still fills in Rune's `Kit`, so an app can use a `rune-kit` component we haven't
 rebuilt and have it look at home. Only Button has been looked at that way.

@@ -147,6 +147,33 @@
       }
     },
     {
+      "name": "dialog",
+      "type": "registry:item",
+      "title": "Dialog, its header and its footer",
+      "registryDependencies": [
+        "paulcedrick/runecn/button",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/dialog.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/dialog.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "empty",
       "type": "registry:item",
       "title": "Empty",

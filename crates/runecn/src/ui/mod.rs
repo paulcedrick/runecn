@@ -6,6 +6,7 @@ pub mod avatar;
 pub mod badge;
 pub mod button;
 pub mod card;
+pub mod dialog;
 pub mod empty;
 pub mod geist;
 pub mod input;

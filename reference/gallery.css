@@ -1,6 +1,6 @@
 /*
-  What every reference page shares: shadcn's tokens, Tailwind's reset, the gallery's layout, and
-  Button, which other components' pages use. Commit and version: crates/runecn/src/ui/theme.rs.
+  What every reference page shares: shadcn's tokens, Tailwind's reset, the gallery's layout, and the
+  components that other components' pages use: Button, Input and Label. Commit and version: crates/runecn/src/ui/theme.rs.
 */
 @font-face { font-family: Geist; src: url("../crates/runecn/src/ui/geist/Geist.ttf"); font-weight: 100 900; }
 :root {
@@ -10,6 +10,8 @@
   --secondary: oklch(0.97 0 0); --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0);
   --card: oklch(1 0 0); --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0); --popover-foreground: oklch(0.145 0 0);
+  --accent: oklch(0.97 0 0); --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
 }
@@ -19,6 +21,8 @@
   --secondary: oklch(0.269 0 0); --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0); --muted-foreground: oklch(0.708 0 0);
   --card: oklch(0.205 0 0); --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0); --popover-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.269 0 0); --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%); --input: oklch(1 0 0 / 15%); --ring: oklch(0.556 0 0);
 }
@@ -80,3 +84,21 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .start { padding-left: 8px; } .end { padding-right: 8px; }
 .xs.start, .sm.start { padding-left: 6px; } .xs.end, .sm.end { padding-right: 6px; }
 .icon { padding: 0; aspect-ratio: 1; }
+
+/* Nova's "MARK: Input" and the classes in bases/base/ui/input.tsx. */
+.input {
+  font: inherit; color: inherit; width: 100%; min-width: 0; height: 32px; padding: 4px 10px;
+  border: 1px solid var(--input); border-radius: var(--radius); background: transparent;
+  font-size: 14px; line-height: 20px; outline: none;
+}
+.input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.dark .input { background-color: color-mix(in oklab, var(--input) 30%, transparent); }
+.input.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.input:disabled { background-color: color-mix(in oklab, var(--input) 50%, transparent); opacity: .5; }
+.dark .input:disabled { background-color: color-mix(in oklab, var(--input) 80%, transparent); }
+.input[aria-invalid] { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.dark .input[aria-invalid] { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+
+/* Nova's "MARK: Label" and the classes in bases/base/ui/label.tsx. */
+.label { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1; font-weight: 500; user-select: none; }
+.label.disabled { opacity: .5; }
