@@ -132,6 +132,19 @@ areas are at most 1 apart out of 255, and no pixel more than 102, on glyph edges
 shadcn's 150 ms curve. A change of `pressed` takes a spring of the same length, as on Checkbox, and the
 focus look appears at once.
 
+## Toggle Group
+
+Every box edge, shared line and ring lands on the same device pixel: spaced and joined, across and down,
+in three sizes. Flat areas are at most 1 apart out of 255, and no pixel more than 91, on glyph edges.
+
+One Tab stop, then the arrow keys along the group's direction, round the ends and past disabled items.
+Tab comes back to the item you left. All as Base UI does it.
+
+| Difference | Why |
+| --- | --- |
+| In a joined group, the focused item's ring is painted above everything in the window | shadcn lifts the item over its neighbours with `z-10`. Rune has no order that depends on focus, only `El::raise`, which goes to the top. It shows only if something covers part of a focused group. |
+| `variant` and `size` are set on the group, not per item | shadcn's items take them too, for a group that sets none. |
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

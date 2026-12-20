@@ -170,3 +170,17 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .toggle.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
 .toggle.invalid { border-color: var(--destructive); }
 .toggle.disabled { opacity: .5; }
+
+/* Nova's "MARK: Toggle Group" and the classes in bases/base/ui/toggle-group.tsx. */
+.toggles { display: flex; width: fit-content; align-items: center; gap: 8px; }
+.toggles .focus { z-index: 10; }
+.toggles.joined { gap: 0; }
+.toggles.joined .toggle { border-radius: 0; padding: 0 8px; }
+.toggles.joined .toggle:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.toggles.joined .toggle:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.toggles.joined .toggle:not(:first-child) { border-left-width: 0; }
+.toggles.vertical { flex-direction: column; align-items: stretch; }
+.toggles.vertical.joined .toggle:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.toggles.vertical.joined .toggle:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.toggles.vertical.joined .toggle { border-left-width: 1px; }
+.toggles.vertical.joined .toggle:not(:first-child) { border-top-width: 0; }

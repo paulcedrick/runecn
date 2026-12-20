@@ -22,3 +22,4 @@ pub mod switch;
 pub mod textarea;
 pub mod theme;
 pub mod toggle;
+pub mod toggle_group;

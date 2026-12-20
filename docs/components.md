@@ -32,13 +32,13 @@ take it from the kit's source.
 | [x] Switch | `Switch` | `Switch` |
 | [x] Radio Group | `RadioGroup`, `RadioItem` | `RadioGroup` |
 | [x] Toggle | `Toggle` | `Button` with `.pressed(..)` |
+| [x] Toggle Group | `Segmented`, with `.as_toggle()` to pick several | `SegmentedControl` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
 | [ ] Field | `FieldGroup` | `Field` |
-| [ ] Toggle Group | `Segmented`, with `.as_toggle()` to pick several | `SegmentedControl` |
 | [ ] Slider | `Slider`, `RangeSlider` | `Slider`, `RangeSlider` |
 | [ ] Progress | none | `Progress`, with its accessibility role |
 | [ ] Button Group | looks only | none |

@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  shadcn's Toggle Group in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Toggle Group reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.side { display: flex; align-items: flex-start; gap: 16px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const toggle = (look, body) => `<div class="toggle ${look}">${body}</div>`
+const formats = (kind, item, look, on) => `<div class="toggles ${kind}">${["bold", "italic", "underline"].map((name) =>
+  toggle(`${item} ${name === "italic" ? look : ""} ${name === on ? "on" : ""}`, icons[name])).join("")}</div>`
+page(
+  section("States", ["rest", "hover", "focus", "disabled"].map((name) =>
+    row(name, [
+      formats("", "", name, "underline"), formats("", "outlined", name, "underline"),
+      formats("joined", "outlined", name, "underline"),
+    ])).join("")),
+  section("Vertical", `<div class="side">${["sm", "default", "lg"].map((size) =>
+    formats("joined vertical", `outlined ${size}`, "", "bold")).join("")}</div>`),
+  section("Live: one at a time, and several", `<div class="side"><div class="toggles joined">${
+    ["Left", "Center", "Right"].map((name) => toggle("outlined", name)).join("")}</div>${formats("", "", "", "")}</div>`),
+)
+</script>

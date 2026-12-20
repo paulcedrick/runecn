@@ -63,6 +63,7 @@ pages! {
     "switch", "Switch", form_pages::switch;
     "radio-group", "Radio Group", form_pages::radio_group;
     "toggle", "Toggle", form_pages::toggle;
+    "toggle-group", "Toggle Group", form_pages::toggle_group;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

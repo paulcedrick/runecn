@@ -8,6 +8,7 @@ use runecn::ui::radio_group::RadioGroup;
 use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
 use runecn::ui::toggle::{Toggle, ToggleSize, ToggleVariant};
+use runecn::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
 use crate::view::{captioned, section};
 use crate::{State, icons};
@@ -19,6 +20,8 @@ pub struct Form {
     pub airplane: bool,
     pub density: Option<String>,
     pub saved: bool,
+    pub align: Option<String>,
+    pub formats: Vec<String>,
 }
 
 /// The looks a control without a hover one has.
@@ -220,4 +223,72 @@ pub fn toggle(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
         .child(section("States", col().gap(16.0).children(states), k))
         .child(section("Sizes", col().gap(16.0).children(sizes), k))
         .child(section("Live", row().child(live), k))
+}
+
+/// Bold, italic and underline, italic being in state `look`.
+fn formats(prefix: &str, group: ToggleGroup, look: Look) -> ToggleGroup {
+    let item =
+        |name: &str, icon, label| ToggleGroupItem::icon(format!("{prefix}{name}"), icon, label);
+    group
+        .label("Formatting")
+        .item(item("bold", &icons::BOLD, "Bold"))
+        .item(item("italic", &icons::ITALIC, "Italic").state(look))
+        .item(item("underline", &icons::UNDERLINE, "Underline"))
+}
+
+pub fn toggle_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let looks = [
+        ("rest", Look::Rest),
+        ("hover", Look::Hover),
+        ("focus", Look::Focus),
+        ("disabled", Look::Disabled),
+    ];
+    let states = looks.map(|(name, look)| {
+        let group = |id: &str, variant, spacing| {
+            let prefix = format!("{name}-{id}-");
+            let group = ToggleGroup::new([format!("{prefix}underline")])
+                .variant(variant)
+                .spacing(spacing);
+            formats(&prefix, group, look).build(k)
+        };
+        let groups = [
+            group("spaced", ToggleVariant::Default, 2.0),
+            group("outline", ToggleVariant::Outline, 2.0),
+            group("joined", ToggleVariant::Outline, 0.0),
+        ];
+        captioned(name, groups, k)
+    });
+    let vertical = TOGGLE_SIZES.map(|(name, size)| {
+        let prefix = format!("{name}-vertical-");
+        let group = ToggleGroup::new([format!("{prefix}bold")])
+            .variant(ToggleVariant::Outline)
+            .size(size)
+            .spacing(0.0)
+            .vertical(true);
+        formats(&prefix, group, Look::Rest).build(k)
+    });
+    let one = ToggleGroup::new(&s.form.align)
+        .label("Alignment")
+        .variant(ToggleVariant::Outline)
+        .spacing(0.0)
+        .on_value_change(|s: &mut State, pressed| s.form.align = pressed.into_iter().next())
+        .item(ToggleGroupItem::new("left", "Left"))
+        .item(ToggleGroupItem::new("center", "Center"))
+        .item(ToggleGroupItem::new("right", "Right"));
+    let several = ToggleGroup::new(&s.form.formats)
+        .multiple(true)
+        .on_value_change(|s: &mut State, pressed| s.form.formats = pressed);
+    let live = row()
+        .gap(16.0)
+        .child(one.build(k))
+        .child(formats("", several, Look::Rest).build(k));
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section(
+            "Vertical",
+            row().gap(16.0).items_start().children(vertical),
+            k,
+        ))
+        .child(section("Live: one at a time, and several", live, k))
 }
