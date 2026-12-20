@@ -1,0 +1,16 @@
+[package]
+name = "gallery"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+hot = ["rune/hot"]
+
+[dependencies]
+rune.workspace = true
+rune-kit-core.workspace = true
+runecn.workspace = true
+
+[lints]
+workspace = true

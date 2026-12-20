@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body { margin: 0 } canvas { display: block }</style>
+<canvas id="c"></canvas>
+<script>
+  // Opened by compare.sh, with the mode as the fragment.
+  const load = (src) => new Promise((done) => {
+    const image = new Image();
+    image.onload = () => done(image);
+    image.src = src;
+  });
+  (async () => {
+    const mode = location.hash.slice(1);
+    const [a, b] = await Promise.all(["shadcn", "runecn"].map((n) => load(`../target/compare/${n}-${mode}.png`)));
+    const { width: w, height: h } = a;
+    c.width = w;
+    c.height = h * 3;
+    const g = c.getContext("2d");
+    g.drawImage(a, 0, 0);
+    g.drawImage(b, 0, h);
+    const [pa, pb] = [g.getImageData(0, 0, w, h), g.getImageData(0, h, w, h)];
+    for (let i = 0; i < pa.data.length; i++) {
+      if (i % 4 !== 3) pa.data[i] = 3 * Math.abs(pa.data[i] - pb.data[i]);
+    }
+    g.putImageData(pa, 0, h * 2);
+  })();
+</script>

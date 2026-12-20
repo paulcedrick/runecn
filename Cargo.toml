@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/runecn", "gallery"]
+default-members = ["gallery"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Every Rune crate must share one URL and one `dev` commit: Cargo treats a different pair as a
+# different crate and builds Rune twice. Bump them together with `rune pins sync --rev <sha>`.
+[workspace.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0" }
+rune-headless = { git = "https://github.com/anomalyco/rune", rev = "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0" }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0", default-features = false }
+runecn = { path = "crates/runecn" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# `rune dev` builds with this profile when hot patching.
+[profile.rune-hot]
+inherits = "dev"
+debug = 0
+incremental = true
