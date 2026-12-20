@@ -2,8 +2,9 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 
 pub struct Plan {
     root: PathBuf,
@@ -63,6 +64,45 @@ impl Plan {
             );
             println!("{}", line.trim_end());
         }
+    }
+
+    /// Shows the changes line by line, as `git diff` would after writing them.
+    pub fn diff(&self) -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        for change in &self.changes {
+            // Only a workspace's Cargo.toml is outside the app.
+            let outside =
+                || Path::new("workspace").join(change.path.file_name().unwrap_or_default());
+            let path = change.path.strip_prefix(&self.root);
+            let path = path.map_or_else(|_| outside(), Path::to_owned);
+            let before = fs::read(&change.path).ok();
+            for (side, text) in [("a", before.as_ref()), ("b", Some(&change.after))] {
+                let path = dir.path().join(side).join(&path);
+                if let (Some(text), Some(dir)) = (text, path.parent()) {
+                    fs::create_dir_all(dir)?;
+                    fs::write(&path, text)?;
+                }
+            }
+        }
+        // Either side can have no files at all.
+        fs::create_dir_all(dir.path().join("a"))?;
+        fs::create_dir_all(dir.path().join("b"))?;
+        let status = Command::new("git")
+            .args([
+                "-c",
+                "core.autocrlf=false",
+                "diff",
+                "--no-index",
+                "--no-prefix",
+                "a",
+                "b",
+            ])
+            .current_dir(dir.path())
+            .status()
+            .context("can't run git; is it installed?")?;
+        // 1 means that there are differences.
+        ensure!(matches!(status.code(), Some(0 | 1)), "git diff failed");
+        Ok(())
     }
 
     pub fn write(&self) -> Result<()> {

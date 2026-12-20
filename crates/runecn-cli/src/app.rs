@@ -238,6 +238,12 @@ impl Config {
             .entry("installed")
             .or_insert_with(|| Item::Table(Table::new()));
         if let Some(table) = table.as_table_like_mut() {
+            let names: Vec<String> = table.iter().map(|(name, _)| name.to_owned()).collect();
+            for name in names {
+                if !self.installed.contains_key(&name) {
+                    table.remove(&name);
+                }
+            }
             for (name, commit) in &self.installed {
                 table.insert(name, value(commit));
             }

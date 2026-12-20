@@ -3,11 +3,13 @@
 mod add;
 mod app;
 pub mod build;
+mod merge;
 mod modules;
 mod plan;
 mod registry;
 mod source;
 
+use std::convert::Infallible;
 use std::process::ExitCode;
 
 use anyhow::Result;
@@ -23,22 +25,33 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// Set up this app: the theme, the font, and the `ui` module they go in.
-    Init {
-        #[command(flatten)]
-        from: From,
-        /// Show what would change, and change nothing.
-        #[arg(long)]
-        dry_run: bool,
-    },
+    Init(Options),
     /// Copy components, and everything they need, into this app. Sets the app up first if needed.
     Add {
-        #[arg(required = true)]
+        #[arg(required = true, value_parser = item_name)]
+        components: Vec<String>,
+        /// Take our version of the components you name, and lose your changes to them.
+        #[arg(long)]
+        overwrite: bool,
+        #[command(flatten)]
+        options: Options,
+    },
+    /// Bring components up to date and keep your changes. All of them, if you name none.
+    Update {
+        #[arg(value_parser = item_name)]
+        components: Vec<String>,
+        /// Take our version of the components you name, and lose your changes to them.
+        #[arg(long, requires = "components")]
+        overwrite: bool,
+        #[command(flatten)]
+        options: Options,
+    },
+    /// Show what `update` would change.
+    Diff {
+        #[arg(value_parser = item_name)]
         components: Vec<String>,
         #[command(flatten)]
         from: From,
-        /// Show what would change, and change nothing.
-        #[arg(long)]
-        dry_run: bool,
     },
     /// List the components there are, and which ones this app has.
     List {
@@ -49,6 +62,15 @@ enum Command {
     Build,
 }
 
+#[derive(Args)]
+struct Options {
+    #[command(flatten)]
+    from: From,
+    /// Show which files would change, and change nothing.
+    #[arg(long)]
+    dry_run: bool,
+}
+
 /// Where to copy from.
 #[derive(Args)]
 struct From {
@@ -56,6 +78,11 @@ struct From {
     /// committed there counts.
     #[arg(long, value_name = "FOLDER|URL")]
     registry: Option<String>,
+}
+
+/// `aspect_ratio`, as the file is called, works as well as `aspect-ratio`.
+fn item_name(text: &str) -> Result<String, Infallible> {
+    Ok(text.replace('_', "-"))
 }
 
 pub fn main() -> ExitCode {
@@ -70,12 +97,18 @@ pub fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<()> {
     match cli.command {
-        Command::Init { from, dry_run } => add::init(&from, dry_run),
+        Command::Init(options) => add::init(&options),
         Command::Add {
             components,
-            from,
-            dry_run,
-        } => add::add(&components, &from, dry_run),
+            overwrite,
+            options,
+        } => add::add(&components, overwrite, &options),
+        Command::Update {
+            components,
+            overwrite,
+            options,
+        } => add::update(&components, overwrite, &options),
+        Command::Diff { components, from } => add::diff(&components, &from),
         Command::List { from } => add::list(&from),
         Command::Build => build::run(),
     }

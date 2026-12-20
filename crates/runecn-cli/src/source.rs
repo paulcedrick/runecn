@@ -68,8 +68,16 @@ impl Source {
         self.at(LATEST)
     }
 
-    fn at(&self, rev: &str) -> Result<Snapshot<'_>> {
-        let commit = self.resolve(rev)?;
+    /// Any commit, fetched if the cached copy doesn't have it.
+    pub fn at(&self, rev: &str) -> Result<Snapshot<'_>> {
+        let commit = match (self.resolve(rev), &self.remote) {
+            (Err(_), Some(url)) => {
+                git(&self.repo, ["fetch", "--quiet", "--", url, rev])
+                    .with_context(|| format!("can't get {rev} from {url}"))?;
+                self.resolve("FETCH_HEAD")?
+            }
+            (commit, _) => commit?,
+        };
         let json = self
             .read(&commit, "registry.json")
             .with_context(|| format!("{} has no registry", short(&commit)))?;
@@ -99,7 +107,7 @@ impl Source {
 
 /// The registry at one commit.
 pub struct Snapshot<'a> {
-    source: &'a Source,
+    pub source: &'a Source,
     pub commit: String,
     pub registry: Registry,
 }

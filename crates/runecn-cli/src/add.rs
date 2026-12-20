@@ -1,4 +1,4 @@
-//! `init`, `add` and `list`.
+//! `init`, `add`, `update`, `diff` and `list`.
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -8,12 +8,13 @@ use std::process::Command;
 
 use anyhow::{Context, Result, bail, ensure};
 
-use crate::From;
 use crate::app::{App, Config};
+use crate::merge::{Merge, merge};
 use crate::modules::{Modules, join};
 use crate::plan::Plan;
-use crate::registry::Item;
+use crate::registry::{Item, module};
 use crate::source::{Snapshot, Source, short};
+use crate::{From, Options};
 
 /// What every app starts with. Components name the theme themselves; nothing names the font.
 const BASE: [&str; 2] = ["theme", "geist"];
@@ -26,23 +27,81 @@ const MOD_RS: &str = "\
 
 ";
 
-pub fn init(from: &From, dry_run: bool) -> Result<()> {
+/// What to do with the plan.
+#[derive(Clone, Copy, PartialEq)]
+enum Then {
+    Write,
+    List,
+    Diff,
+}
+
+impl Options {
+    fn then(&self) -> Then {
+        if self.dry_run {
+            Then::List
+        } else {
+            Then::Write
+        }
+    }
+}
+
+pub fn init(options: &Options) -> Result<()> {
     let app = App::find(&std::env::current_dir()?)?;
     if app.config.is_some() {
         println!("This app is already set up: it has a {}.", Config::FILE);
         return Ok(());
     }
-    copy(app, &[], from, dry_run)?;
+    copy(app, &[], false, &options.from, options.then())?;
     Ok(())
 }
 
-pub fn add(components: &[String], from: &From, dry_run: bool) -> Result<()> {
+pub fn add(components: &[String], overwrite: bool, options: &Options) -> Result<()> {
     let app = App::find(&std::env::current_dir()?)?;
     let root = app.root.clone();
-    if copy(app, components, from, dry_run)? {
+    if copy(app, components, overwrite, &options.from, options.then())? {
         check(&root)?;
     }
     Ok(())
+}
+
+pub fn update(components: &[String], overwrite: bool, options: &Options) -> Result<()> {
+    let mut app = App::find(&std::env::current_dir()?)?;
+    let root = app.root.clone();
+    let names = installed(&mut app, components)?;
+    if copy(app, &names, overwrite, &options.from, options.then())? {
+        check(&root)?;
+    }
+    Ok(())
+}
+
+pub fn diff(components: &[String], from: &From) -> Result<()> {
+    let mut app = App::find(&std::env::current_dir()?)?;
+    let names = installed(&mut app, components)?;
+    copy(app, &names, false, from, Then::Diff)?;
+    Ok(())
+}
+
+/// The components to update: those named, or all the app has. One whose file is gone was removed by
+/// the user, so it is forgotten rather than brought back.
+fn installed(app: &mut App, components: &[String]) -> Result<Vec<String>> {
+    let root = &app.root;
+    let Some(config) = &mut app.config else {
+        bail!("nothing from runecn is in this app yet; start with `runecn add`");
+    };
+    if components.is_empty() {
+        let ui = root.join(&config.dir);
+        config
+            .installed
+            .retain(|name, _| ui.join(module(name)).with_extension("rs").is_file());
+        return Ok(config.installed.keys().cloned().collect());
+    }
+    for name in components {
+        ensure!(
+            config.installed.contains_key(name),
+            "`{name}` isn't in this app; to get it, run `runecn add {name}`"
+        );
+    }
+    Ok(components.to_vec())
 }
 
 pub fn list(from: &From) -> Result<()> {
@@ -61,13 +120,14 @@ pub fn list(from: &From) -> Result<()> {
     Ok(())
 }
 
-/// Copies items and what they need into the app, setting it up first if that hasn't been done.
-/// Returns whether anything was written.
-fn copy(mut app: App, names: &[String], from: &From, dry_run: bool) -> Result<bool> {
+/// Brings items, and what they need, to the newest version, setting the app up first if that hasn't
+/// been done. Returns whether anything was written.
+fn copy(mut app: App, names: &[String], overwrite: bool, from: &From, then: Then) -> Result<bool> {
+    let is_new_app = app.config.is_none();
+    let had = app.config.as_ref().map(|config| config.installed.clone());
+    let mut config = app.config.take().unwrap_or_else(Config::new);
     let source = Source::open(from.registry.as_deref())?;
     let new = source.latest()?;
-    let is_new_app = app.config.is_none();
-    let mut config = app.config.take().unwrap_or_else(Config::new);
 
     let mut wanted = names.to_vec();
     if is_new_app {
@@ -77,13 +137,16 @@ fn copy(mut app: App, names: &[String], from: &From, dry_run: bool) -> Result<bo
 
     let mut plan = Plan::new(&app.root);
     let ui = app.root.join(&config.dir);
-    let had = config.installed.clone();
     for item in &items {
-        if plan_item(&mut plan, item, &new, &ui)? || !config.installed.contains_key(&item.name) {
-            config
-                .installed
-                .insert(item.name.clone(), new.commit.clone());
-        }
+        let replace = overwrite && names.contains(&item.name);
+        let was = config.installed.get(&item.name).map(String::as_str);
+        plan_item(&mut plan, item, &new, was, replace, &ui)?;
+    }
+    let left_behind = left_behind(&config, &items, &new, !plan.changes.is_empty())?;
+    for item in &items {
+        config
+            .installed
+            .insert(item.name.clone(), new.commit.clone());
     }
     plan_modules(&mut plan, &items, &ui)?;
     let mut needs_mod_line = false;
@@ -98,14 +161,25 @@ fn copy(mut app: App, names: &[String], from: &From, dry_run: bool) -> Result<bo
         plan.push(path, "edit", format!("+ {}", added.join(", ")), text);
     }
 
+    if then == Then::Diff {
+        plan.diff()?;
+    }
     if !plan.problems.is_empty() {
         for problem in &plan.problems {
-            eprintln!("  stop    {problem}");
+            eprintln!("\n{problem}");
         }
-        bail!("nothing was written");
+        eprintln!();
+        bail!(if then == Then::Diff {
+            "updating would stop here"
+        } else {
+            "nothing was written"
+        });
     }
-    if plan.changes.is_empty() && config.installed == had {
-        println!("Nothing to change: the app has the newest version.");
+    if plan.changes.is_empty() && had.is_some_and(|had| had.keys().eq(config.installed.keys())) {
+        println!("Nothing to change: this is the newest version.");
+        return Ok(false);
+    }
+    if then == Then::Diff {
         return Ok(false);
     }
     // Last, so that stopping halfway never records a file that wasn't written.
@@ -115,7 +189,11 @@ fn copy(mut app: App, names: &[String], from: &From, dry_run: bool) -> Result<bo
     plan.push(path, what, note, config.render());
 
     plan.print();
-    if dry_run {
+    if !left_behind.is_empty() {
+        let names = left_behind.join(" ");
+        println!("\nThere are newer versions of other components: runecn update {names}");
+    }
+    if then == Then::List {
         println!("\nThis was a dry run: nothing was written.");
         return Ok(false);
     }
@@ -126,22 +204,107 @@ fn copy(mut app: App, names: &[String], from: &From, dry_run: bool) -> Result<bo
     Ok(true)
 }
 
-/// Plans the files of one item. Returns whether any of them change.
-fn plan_item(plan: &mut Plan, item: &Item, new: &Snapshot, ui: &Path) -> Result<bool> {
-    let mut changed = false;
-    for copy in item.copies().with_context(|| item.name.clone())? {
+/// Plans the files of one item. `was` is the commit the app's copy came from.
+fn plan_item(
+    plan: &mut Plan,
+    item: &Item,
+    new: &Snapshot,
+    was: Option<&str>,
+    replace: bool,
+    ui: &Path,
+) -> Result<()> {
+    let name = &item.name;
+    let take_ours = format!("runecn add {name} --overwrite");
+    for copy in item.copies().with_context(|| name.clone())? {
         let path = ui.join(copy.to);
         let theirs = new.read(copy.from)?;
         if !path.exists() {
             plan.push(path, "create", String::new(), theirs);
-            changed = true;
-        } else if fs::read(&path)? != theirs {
-            let shown = plan.show(&path);
-            plan.problems
-                .push(format!("{shown} already exists and is different"));
+            continue;
+        }
+        let mine = fs::read(&path)?;
+        if mine == theirs {
+            continue;
+        }
+        if replace {
+            plan.push(path, "replace", "with ours".to_owned(), theirs);
+            continue;
+        }
+        let shown = plan.show(&path);
+        let base = match was {
+            Some(commit) => original(new, commit, name, copy.to).with_context(|| {
+                format!(
+                    "can't tell your changes to {shown} from ours; to take ours, run `{take_ours}`"
+                )
+            })?,
+            None => None,
+        };
+        let Some(base) = base else {
+            plan.problems.push(format!(
+                "{shown} already exists, and isn't from runecn.\n  Move it away, or replace it with ours: {take_ours}"
+            ));
+            continue;
+        };
+        match merge(&mine, &base, &theirs)? {
+            Merge::Keep => {}
+            Merge::Replace(text) => plan.push(path, "update", String::new(), text),
+            Merge::Merged(text) => {
+                plan.push(path, "merge", "your changes are kept".to_owned(), text);
+            }
+            Merge::Conflict(text) => {
+                plan.push(path, "conflict", String::new(), text);
+                plan.problems.push(format!(
+                    "{shown}: you and runecn changed the same lines.\n  See them:    runecn diff {name}\n  Merge them:  change those lines to ours, run this again, then redo your change\n  Take ours:   {take_ours}"
+                ));
+            }
         }
     }
-    Ok(changed)
+    Ok(())
+}
+
+/// A file as an item had it at an earlier commit, if it had it.
+fn original(new: &Snapshot, commit: &str, name: &str, to: &str) -> Result<Option<Vec<u8>>> {
+    let old = new.source.at(commit)?;
+    let Some(item) = old.item(name) else {
+        return Ok(None);
+    };
+    let copies = item.copies()?;
+    let copy = copies.iter().find(|copy| copy.to == to);
+    copy.map(|copy| old.read(copy.from)).transpose()
+}
+
+/// Components the app has that use something this plan changes, and have a newer version themselves.
+/// They may need it: a component is only tested with the theme from its own commit.
+fn left_behind(
+    config: &Config,
+    items: &[&Item],
+    new: &Snapshot,
+    changes: bool,
+) -> Result<Vec<String>> {
+    let mut names = Vec::new();
+    if !changes {
+        return Ok(names);
+    }
+    for (name, commit) in &config.installed {
+        let planned = |name: &str| items.iter().any(|item| item.name == name);
+        let Some(item) = new
+            .item(name)
+            .filter(|item| !planned(&item.name) && item.needs().any(planned))
+        else {
+            continue;
+        };
+        for copy in item.copies()? {
+            // Only advice, so a commit that can't be found is no reason to stop.
+            let Ok(old) = original(new, commit, name, copy.to) else {
+                continue;
+            };
+            if old != Some(new.read(copy.from)?) {
+                names.push(name.clone());
+                break;
+            }
+        }
+    }
+    Ok(names)
 }
 
 /// Declares each item in the `ui` module.
@@ -161,7 +324,7 @@ fn plan_modules(plan: &mut Plan, items: &[&Item], ui: &Path) -> Result<()> {
     let modules = Modules::read(&text).with_context(|| plan.show(&path))?;
     let missing: Vec<String> = items
         .iter()
-        .map(|item| item.module())
+        .map(|item| module(&item.name))
         .filter(|module| !modules.has(module))
         .collect();
     if missing.is_empty() {

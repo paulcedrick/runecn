@@ -35,6 +35,11 @@ pub struct Item {
     pub meta: Meta,
 }
 
+/// The module an item becomes: `aspect-ratio` is `aspect_ratio.rs`.
+pub fn module(name: &str) -> String {
+    name.replace('-', "_")
+}
+
 /// One file to copy: from a path in the registry, to a path inside the app's `ui` folder.
 pub struct Copy<'a> {
     pub from: &'a str,
@@ -42,11 +47,6 @@ pub struct Copy<'a> {
 }
 
 impl Item {
-    /// The module it becomes: `aspect-ratio` is `aspect_ratio.rs`.
-    pub fn module(&self) -> String {
-        self.name.replace('-', "_")
-    }
-
     /// The items it needs, by name.
     pub fn needs(&self) -> impl Iterator<Item = &str> {
         self.registry_dependencies
