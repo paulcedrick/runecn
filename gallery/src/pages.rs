@@ -21,7 +21,7 @@ use runecn::ui::skeleton::Skeleton;
 use runecn::ui::spinner::Spinner;
 
 use crate::view::{caption, captioned, section};
-use crate::{State, icons};
+use crate::{State, form_pages, icons};
 
 pub struct Page {
     pub name: &'static str,
@@ -58,6 +58,7 @@ pages! {
     "dialog", "Dialog", dialog;
     "select", "Select", select;
     "select-scroll", "Select, scrolling", select_scroll;
+    "textarea", "Textarea", form_pages::textarea;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

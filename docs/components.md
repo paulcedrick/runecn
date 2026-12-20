@@ -27,12 +27,12 @@ take it from the kit's source.
 | [x] Input | `TextField` | `TextInput` |
 | [x] Dialog | `Dialog` | `Dialog` |
 | [x] Select | `Select` | `Select` |
+| [x] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
-| [ ] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
 | [ ] Field | `FieldGroup` | `Field` |
 | [ ] Checkbox | `Checkbox` | `Checkbox` |
 | [ ] Switch | `Switch` | `Switch` |

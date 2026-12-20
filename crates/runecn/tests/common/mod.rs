@@ -8,6 +8,10 @@ pub const SHIFT: Mods = Mods {
     shift: true,
     ..Mods::NONE
 };
+pub const CTRL: Mods = Mods {
+    ctrl: true,
+    ..Mods::NONE
+};
 
 pub fn run<S: 'static>(
     app: S,

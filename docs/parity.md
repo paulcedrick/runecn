@@ -88,6 +88,20 @@ Left out:
 - Pressing a Label to focus its Input. It comes with Field. `.labelled_by(..)` already gives the Input
   its Label's name.
 
+## Textarea
+
+Every box edge and ring lands on the same device pixel in each state, and so does the height it grows to.
+Flat areas are at most 1 apart out of 255, and no pixel more than 93, on glyph edges. It has Input's
+differences too: the focus look appears at once, the caret and selection are Rune's, and the text stays 14
+points.
+
+| Difference | Why |
+| --- | --- |
+| No handle in the corner to drag it taller | Browsers add it. Rune has none. |
+
+It grows with its text, as `field-sizing-content` makes shadcn's. `.max_h(..)` after `build` stops it and
+scrolls. `.on_submit(..)` isn't there: Return adds a line.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

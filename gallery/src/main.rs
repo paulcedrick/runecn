@@ -3,6 +3,7 @@
 //! `cargo run` opens the window. `cargo run -- --snap out.png --scene button-dark` renders a
 //! scene to a PNG with no display.
 
+mod form_pages;
 mod icons;
 mod pages;
 mod view;
@@ -25,6 +26,7 @@ pub struct State {
     pub select: Option<&'static str>,
     pub fruit: Option<String>,
     pub timezone: Option<String>,
+    pub form: form_pages::Form,
     images: Option<Images>,
     /// Drawing one scene to a file, so its pictures have to be ready.
     scene: bool,
@@ -44,6 +46,7 @@ impl State {
             select: None,
             fruit: Some("blueberry".into()),
             timezone: Some("eat".into()),
+            form: form_pages::Form::default(),
             images: None,
             scene: false,
         }

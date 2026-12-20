@@ -16,4 +16,5 @@ pub mod select;
 pub mod separator;
 pub mod skeleton;
 pub mod spinner;
+pub mod textarea;
 pub mod theme;
