@@ -90,7 +90,7 @@ pub fn textarea(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
     let live = col()
         .w(320.0)
         .gap(8.0)
-        .child(Label::new("Bio").build(k).key("bio-label"))
+        .child(Label::new("Bio").html_for("bio").build(k).key("bio-label"))
         .child(
             Textarea::new(&s.form.bio)
                 .placeholder("It grows as you type")

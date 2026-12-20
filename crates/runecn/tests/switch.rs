@@ -57,7 +57,7 @@ fn a_press_on_it_or_just_outside_and_space_and_enter_flip_it() {
     let [x, y, w, h] = element(&rt, "switch").unwrap().rect;
     click_at(&mut rt, (x + w + 11.0, y + h + 7.0));
     assert!(!rt.state.checked, "pressed just outside");
-    press(&mut rt, Key::Tab);
+    // The press left focus on it.
     press(&mut rt, Key::Text(" ".into()));
     assert!(rt.state.checked, "Space");
     press(&mut rt, Key::Enter);

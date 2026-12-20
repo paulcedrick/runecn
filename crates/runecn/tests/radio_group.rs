@@ -79,6 +79,13 @@ fn pressing_an_item_or_its_label_chooses_it() {
     click(&mut rt, "team");
     click(&mut rt, "team-label");
     assert_eq!(rt.state.plan.as_deref(), Some("max"), "team is disabled");
+    click(&mut rt, "free");
+    press(&mut rt, Key::Down);
+    assert_eq!(
+        rt.state.plan.as_deref(),
+        Some("pro"),
+        "arrows go on from it"
+    );
 }
 
 #[test]

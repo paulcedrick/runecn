@@ -154,6 +154,8 @@ impl Checkbox {
         if let Some(f) = on_press.clone() {
             let around = el().absolute(-12.0, -8.0).size(40.0, 32.0);
             e = e.child(around.key("around").on_press(f).a11y_hidden());
+            // Pressing `around` focuses the box: Rune looks for the nearest element that handles keys.
+            e = e.on_key_any(|_, _| false);
         }
 
         let ring = fade(t.ring, 0.5);

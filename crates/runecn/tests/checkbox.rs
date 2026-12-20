@@ -55,13 +55,15 @@ fn a_press_on_it_or_just_outside_and_space_toggle_it() {
     // shadcn's box takes presses 12 points to each side and 8 above and below.
     click_at(&mut rt, (x + w + 11.0, y + h + 7.0));
     assert!(!rt.state.checked, "pressed just outside");
+    press(&mut rt, Key::Text(" ".into()));
+    assert!(rt.state.checked, "the press left focus on it");
     click_at(&mut rt, (x + w + 14.0, y + 8.0));
-    assert!(!rt.state.checked, "pressed too far away");
+    assert!(rt.state.checked, "pressed too far away");
     press(&mut rt, Key::Tab);
     press(&mut rt, Key::Text(" ".into()));
-    assert!(rt.state.checked, "Space");
+    assert!(!rt.state.checked, "Space");
     press(&mut rt, Key::Enter);
-    assert!(rt.state.checked, "Enter is for submitting a form");
+    assert!(!rt.state.checked, "Enter is for submitting a form");
 }
 
 #[test]
