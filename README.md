@@ -4,8 +4,8 @@
 [Rune](https://github.com/anomalyco/rune).
 
 > [!WARNING]
-> **In progress.** This is an early experiment. It has 12 components so far, there is no installer
-> yet, and APIs will change without notice. Rune itself is pre-release.
+> **In progress.** This is an early experiment. It has 12 components so far, and APIs will change
+> without notice. Rune itself is pre-release.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png">
@@ -13,8 +13,7 @@
 </picture>
 
 The question it is trying to answer: can something like shadcn/ui exist for a native UI framework?
-The plan is shadcn's own model, where a CLI copies a component's source into your app and you own it
-from there. It starts by rebuilding shadcn's foundational components and checking how closely they
+It uses shadcn's own model: a CLI copies a component's source into your app and you own it from there. It starts by rebuilding shadcn's foundational components and checking how closely they
 match the originals.
 
 ## Status
@@ -28,17 +27,48 @@ match the originals.
 | Tabs, Collapsible, Accordion, Scroll Area | Planned |
 | Overlays: Dialog, Popover, Menu, Select, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
-| CLI that copies components into an app | [In progress](docs/registry.md): `init`, `add`, `update`, `diff` and `list` |
+| CLI that copies components into an app | Done, tried on Linux only. [How it works](docs/registry.md) |
 
 [docs/components.md](docs/components.md) is the full checklist, in build order.
 [docs/parity.md](docs/parity.md) compares each component with shadcn's pixel by pixel and lists what
 still differs. So far the gallery has only been rendered without a display, on Linux; it hasn't been tried
 in a desktop window yet.
 
+## Add components to your app
+
+Install the CLI. You need `git`, Rust through [rustup](https://rustup.rs), and, while this repository is
+private, access to it:
+
+```sh
+cargo install --locked --git https://github.com/paulcedrick/runecn runecn-cli
+```
+
+Then, in an app made with `rune new`:
+
+```sh
+runecn add button
+```
+
+That copies Button into `src/ui/`, with the theme and font it uses, adds the Rune crates it needs to
+`Cargo.toml`, and runs `cargo check`. The files are yours to edit.
+
+| Command | Does |
+| --- | --- |
+| `runecn list` | Shows the components, and which ones your app has |
+| `runecn add badge card` | Copies components and what they need |
+| `runecn add badge --dry-run` | Shows which files would change |
+| `runecn diff` | Shows what is newer than your copies, line by line |
+| `runecn update` | Brings your copies up to date and keeps your edits |
+
+If you and runecn changed the same lines, `add` and `update` stop and write nothing. `runecn.toml`
+records which version each file came from, so commit it with your app.
+
+With Rune's own CLI installed, `rune cn add button` does the same.
+
 ## What using it looks like
 
 ```rust
-use runecn::{theme, ui::button::{Button, ButtonVariant}};
+use crate::ui::{button::{Button, ButtonVariant}, theme};
 
 let k = theme::kit(false); // true for dark
 

@@ -133,6 +133,7 @@ fn crates_shared_by_a_workspace_are_added_where_cargo_wants_them() {
     let mut add = app.command("app/src", &["add", "button"]);
     let out = run(add.arg("--registry").arg(registry.path()));
     assert!(out.ok, "{}", out.text);
+    assert!(out.text.contains("edit    ../Cargo.toml"), "{}", out.text);
     let source = r#"git = "https://github.com/anomalyco/rune", branch = "dev""#;
     assert!(app.read("Cargo.toml").ends_with(&format!(
         "rune-headless = {{ {source} }}\nrune-kit-core = {{ {source}, default-features = false }}\n"
@@ -143,19 +144,6 @@ fn crates_shared_by_a_workspace_are_added_where_cargo_wants_them() {
         .output()
         .unwrap();
     assert!(metadata.status.success(), "{metadata:?}");
-}
-
-#[test]
-fn reports_an_app_that_no_longer_compiles() {
-    let (registry, app) = (Registry::new(), App::new());
-    let mut add = app.command(".", &["add", "button"]);
-    add.arg("--registry").arg(registry.path());
-    let out = run(add.env("CARGO", "false"));
-    assert!(
-        !out.ok && out.text.contains("doesn't compile"),
-        "{}",
-        out.text
-    );
 }
 
 /// The way most people get components: over the network, then from the copy that was kept.

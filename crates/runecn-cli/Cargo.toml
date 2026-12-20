@@ -4,6 +4,7 @@ description = "Copies runecn components, and everything they need, into a Rune a
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+default-run = "runecn"
 
 # The library `runecn` is next door; this keeps `cargo doc` from writing both to one folder.
 [[bin]]

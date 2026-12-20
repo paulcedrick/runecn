@@ -6,7 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 
 use crate::registry::{Item, REPO, Registry};
 
@@ -44,43 +44,53 @@ impl Source {
         })
     }
 
-    /// The newest commit, fetched first if the source is remote.
-    pub fn latest(&self) -> Result<Snapshot<'_>> {
-        let Some(url) = &self.remote else {
-            let dirty = git(&self.repo, ["status", "--porcelain", "--", "."])?;
-            if !dirty.is_empty() {
-                eprintln!(
-                    "note: {} has uncommitted changes, which are not used",
-                    self.repo.display()
-                );
+    /// The registry at `commit`, or at the newest one.
+    pub fn snapshot(&self, commit: Option<&str>) -> Result<Snapshot<'_>> {
+        match commit {
+            Some(commit) => self.at(commit),
+            None => self.latest(),
+        }
+    }
+
+    fn latest(&self) -> Result<Snapshot<'_>> {
+        if let Some(url) = &self.remote {
+            if let Err(error) = self.fetch(url) {
+                // Offline, the last copy is still good.
+                if self.resolve(LATEST).is_err() {
+                    return Err(error);
+                }
+                eprintln!("note: {error:#}\nUsing the copy from last time.");
             }
-            return self.at("HEAD");
-        };
+            return self.at(LATEST);
+        }
+        let dirty = git(&self.repo, ["status", "--porcelain", "--", "."])?;
+        if !dirty.is_empty() {
+            eprintln!(
+                "note: {} has uncommitted changes, which are not used",
+                self.repo.display()
+            );
+        }
+        self.at("HEAD")
+    }
+
+    /// Brings the cached copy up to date with the remote's default branch.
+    fn fetch(&self, url: &str) -> Result<()> {
         eprintln!("Fetching {url}");
         let refspec = format!("+HEAD:{LATEST}");
-        if let Err(error) = git(&self.repo, ["fetch", "--quiet", "--", url, &refspec]) {
-            // Offline, the last copy is still good.
-            if self.resolve(LATEST).is_err() {
-                return Err(error.context(format!("can't fetch {url}")));
-            }
-            eprintln!("note: can't fetch {url}, so this uses the copy from last time\n{error}");
-        }
-        self.at(LATEST)
+        git(&self.repo, ["fetch", "--quiet", "--", url, &refspec])
+            .with_context(|| format!("can't fetch {url}"))?;
+        Ok(())
     }
 
     /// Any commit, fetched if the cached copy doesn't have it.
     pub fn at(&self, rev: &str) -> Result<Snapshot<'_>> {
         let commit = match (self.resolve(rev), &self.remote) {
-            (Err(_), Some(url)) => {
-                git(&self.repo, ["fetch", "--quiet", "--", url, rev])
-                    .with_context(|| format!("can't get {rev} from {url}"))?;
-                self.resolve("FETCH_HEAD")?
-            }
+            (Err(_), Some(url)) => self.find(url, rev)?,
             (commit, _) => commit?,
         };
-        let json = self
-            .read(&commit, "registry.json")
-            .with_context(|| format!("{} has no registry", short(&commit)))?;
+        let json = self.read(&commit, "registry.json").with_context(|| {
+            format!("runecn {} is from before it had a registry", short(&commit))
+        })?;
         let registry = serde_json::from_slice(&json)
             .with_context(|| format!("can't read registry.json at {}", short(&commit)))?;
         Ok(Snapshot {
@@ -90,12 +100,23 @@ impl Source {
         })
     }
 
+    /// A commit the cached copy doesn't have yet. Only the newest history can turn a short hash into
+    /// a commit; a branch, or a full hash outside that history, has to be asked for.
+    fn find(&self, url: &str, rev: &str) -> Result<String> {
+        self.fetch(url)?;
+        self.resolve(rev).or_else(|_| {
+            git(&self.repo, ["fetch", "--quiet", "--", url, rev])
+                .with_context(|| format!("can't get {rev} from {url}"))?;
+            self.resolve("FETCH_HEAD")
+        })
+    }
+
     /// The full hash of a commit this repository has.
     fn resolve(&self, rev: &str) -> Result<String> {
         let commit = format!("{rev}^{{commit}}");
         let args = ["rev-parse", "--verify", "--quiet", "--end-of-options"];
         let hash = git(&self.repo, args.into_iter().chain([commit.as_str()]))
-            .with_context(|| format!("there is no commit {rev}"))?;
+            .map_err(|_| anyhow!("there is no commit {rev}"))?;
         Ok(String::from_utf8(hash)?.trim().to_owned())
     }
 
