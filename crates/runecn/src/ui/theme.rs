@@ -10,8 +10,8 @@
 //! 1rem is 16 points.
 
 use rune::{
-    Color, Curve, Easing, El, Shadow, TextDecoration, TextStyle, color::oklch, color::oklcha, el,
-    text,
+    Color, Curve, Easing, El, Shadow, Spring, TextDecoration, TextStyle, color::oklch,
+    color::oklcha, el, text,
 };
 use rune_kit_core::{
     ButtonMetrics, BySize, Elevation, FieldMetrics, FocusRingMetrics, IconButtonMetrics, Kit,
@@ -141,6 +141,10 @@ pub const fn weight(style: TextStyle, weight: f32) -> TextStyle {
 
 /// Tailwind's default transition, which `transition-all` and `transition-colors` use.
 pub const TRANSITION: Curve = Curve::tween(0.15, Easing::cubic(0.4, 0.0, 0.2, 1.0));
+
+/// The same length for a change of fill or border between two views, where Rune takes a spring and
+/// no curve: `El::motion`.
+pub const TRANSITION_SPRING: Spring = Spring::from_motion(0.15, 0.0);
 
 /// Width of the `focus-visible:ring-3` halo, drawn outside the control's border.
 pub const RING_WIDTH: f32 = 3.0;

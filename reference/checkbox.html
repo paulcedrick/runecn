@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  shadcn's Checkbox in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Checkbox reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.field { display: flex; align-items: center; gap: 12px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const box = (look, mark) => `<div class="checkbox ${look}">${mark ? icons.check : ""}</div>`
+page(
+  section("States", ["rest", "focus", "disabled", "invalid"].map((name) =>
+    row(name, [box(name), box(`${name} checked`, true), box(name, true)])).join("")),
+  section("With a label", `<div class="field">${box("rest")}<div class="label">Accept terms and conditions</div></div>`),
+)
+</script>

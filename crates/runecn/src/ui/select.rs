@@ -159,7 +159,7 @@ pub struct Select {
 
 impl Select {
     /// `key` is this select's own in the window. The trigger gets the key `<key>-trigger`, and needs
-    /// to keep it.
+    /// to keep it. That is also the key for a `Label`'s `html_for`.
     pub fn new(key: impl Into<String>) -> Self {
         Self {
             key: key.into(),

@@ -61,7 +61,6 @@ from its source, not compared frame by frame.
 Left out for now:
 
 - `render`, which turns a Badge into a link or a button, and `aria-invalid` on it.
-- Pressing a Label to focus its control. It comes with Field.
 - A Spinner inside a Button or a Badge, and a Kbd inside a Tooltip.
 - Underlined links inside Alert and Empty text.
 - A border under a Card's header, which shadcn pads for when you add one.
@@ -85,8 +84,6 @@ Left out:
 - `type="file"` and its styles: a native app opens a file dialog from a Button.
 - Other `type`s. `.secure(true)` is `type="password"`; the rest only change what browsers check, or
   which keyboard a phone shows.
-- Pressing a Label to focus its Input. It comes with Field. `.labelled_by(..)` already gives the Input
-  its Label's name.
 
 ## Textarea
 
@@ -101,6 +98,18 @@ points.
 
 It grows with its text, as `field-sizing-content` makes shadcn's. `.max_h(..)` after `build` stops it and
 scrolls. `.on_submit(..)` isn't there: Return adds a line.
+
+## Checkbox
+
+Every box edge, ring and check lands on the same device pixel. Flat areas are at most 1 apart out of
+255, and no pixel more than 66, on curves and glyphs.
+
+| Difference | Why |
+| --- | --- |
+| The box changes colour on a spring of about 150 ms | shadcn uses a 150 ms curve. Rune's `El::motion` for fills and borders takes only a spring. |
+| The focus border and ring appear at once | As on Button. |
+
+`indeterminate` draws what shadcn's draws: the same check, on an unfilled box. Screen readers hear "mixed".
 
 ## Dialog
 

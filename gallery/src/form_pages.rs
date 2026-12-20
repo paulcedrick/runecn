@@ -1,7 +1,8 @@
 //! The form controls' pages, and what they hold between frames.
 
-use rune::{El, TextEdit, col};
+use rune::{El, TextEdit, col, row};
 use rune_kit_core::{Kit, State as Look};
+use runecn::ui::checkbox::Checkbox;
 use runecn::ui::label::Label;
 use runecn::ui::textarea::Textarea;
 
@@ -11,6 +12,7 @@ use crate::view::{captioned, section};
 #[derive(Default)]
 pub struct Form {
     pub bio: TextEdit,
+    pub terms: bool,
 }
 
 /// The looks a control without a hover one has.
@@ -56,4 +58,43 @@ pub fn textarea(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
         .child(section("States", col().gap(16.0).children(states), k))
         .child(section("Grown", tall, k))
         .child(section("Live", live, k))
+}
+
+/// A control, then the label that names and presses it.
+fn labelled(key: &str, control: El, name: &str, disabled: bool, k: &Kit) -> El {
+    let label = Label::new(name).toggles(key).disabled(disabled).build(k);
+    row()
+        .gap(12.0)
+        .items_center()
+        .child(control.key(key))
+        .child(label.key(format!("{key}-label")))
+}
+
+pub fn checkbox(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let boxes = [(false, false), (true, false), (false, true)];
+    let states = LOOKS.map(|(name, look, invalid)| {
+        let boxes = boxes.map(|(checked, indeterminate)| {
+            Checkbox::new(checked)
+                .indeterminate(indeterminate)
+                .label("Example")
+                .state(look)
+                .invalid(invalid)
+                .build(k)
+        });
+        captioned(name, boxes, k)
+    });
+    let live = labelled(
+        "terms",
+        Checkbox::new(s.form.terms)
+            .labelled_by("terms-label")
+            .on_checked_change(|s: &mut State, checked| s.form.terms = checked)
+            .build(k),
+        "Accept terms and conditions",
+        false,
+        k,
+    );
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section("With a label", live, k))
 }

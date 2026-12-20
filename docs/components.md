@@ -28,13 +28,13 @@ take it from the kit's source.
 | [x] Dialog | `Dialog` | `Dialog` |
 | [x] Select | `Select` | `Select` |
 | [x] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
+| [x] Checkbox | `Checkbox` | `Checkbox` |
 
 ## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
 | [ ] Field | `FieldGroup` | `Field` |
-| [ ] Checkbox | `Checkbox` | `Checkbox` |
 | [ ] Switch | `Switch` | `Switch` |
 | [ ] Radio Group | `RadioGroup`, `RadioItem` | `RadioGroup` |
 | [ ] Toggle | `Toggle` | `Button` with `.pressed(..)` |

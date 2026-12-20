@@ -116,3 +116,18 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 /* Nova's "MARK: Label" and the classes in bases/base/ui/label.tsx. */
 .label { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1; font-weight: 500; user-select: none; }
 .label.disabled { opacity: .5; }
+
+/* Nova's "MARK: Checkbox" and the classes in bases/base/ui/checkbox.tsx. Where two rules meet, the
+   order is Tailwind's: aria-invalid wins over focus, and focus over checked. */
+.checkbox {
+  position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 16px; height: 16px;
+  border: 1px solid var(--input); border-radius: 4px; outline: none; padding: 0;
+}
+.checkbox svg { width: 14px; height: 14px; }
+.dark .checkbox { background-color: color-mix(in oklab, var(--input) 30%, transparent); }
+.checkbox.checked, .dark .checkbox.checked { background-color: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.checkbox.focus, .dark .checkbox.focus { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.checkbox.invalid { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+.checkbox.invalid.checked { border-color: var(--primary); }
+.dark .checkbox.invalid { border-color: color-mix(in oklab, var(--destructive) 50%, transparent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent); }
+.checkbox.disabled { opacity: .5; }
