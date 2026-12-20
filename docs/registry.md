@@ -1,9 +1,8 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Steps 1 to 3 of the
-[build order](#build-order) are done: `init`, `add` and `list` work in an app that has no changes to the
-copied files.
+app. The design is agreed and was tested with a throwaway script. Steps 1 to 4 of the
+[build order](#build-order) are done: `init`, `add`, `update`, `diff` and `list` work.
 
 ```
 runecn add button
@@ -99,8 +98,13 @@ the user to add. Putting it at the top breaks files that start with `//!` or `#!
 | Edited on the same lines we changed | Stops and writes nothing |
 | Not from runecn | Stops and writes nothing |
 
-`--overwrite` takes our version, and `--dry-run` shows the plan. All reading and merging happens before
-the first write.
+`--dry-run` shows the plan. All reading and merging happens before the first write.
+
+`--overwrite` takes our version of the components named in the command, and only those. `add badge
+--overwrite` still merges the theme, so nobody loses their colours by accident.
+
+Line endings are not an edit: a file that Git for Windows checked out with `\r\n` counts as untouched, and
+keeps them.
 
 *Alternative: ask "overwrite?" for each file.* That is shadcn's way. It can't tell an edited file from
 an old one, because it doesn't record where files came from.
@@ -206,6 +210,12 @@ the commit in `runecn.toml`.
 **A component and the things it uses always come from the same runecn commit.** Badge shows why: it uses
 `underline_on_hover`, which was added to the theme after Button. Adding Badge to an app with the first
 theme fails to compile. So `add badge` also merges the newer theme in, keeping the user's colours.
+
+Button then has a newer theme than it was tested with. Nobody asked for Button to change, so `add badge`
+leaves it, and says to run `runecn update button` if Button has a newer version too.
+
+`runecn update` without names updates everything. A component whose file was deleted counts as removed,
+and isn't brought back.
 
 *Alternative: only show a diff.* That is what shadcn does, with the advice to ask an agent to merge. A
 merge is little extra work here, because rule 1 keeps the first version available.

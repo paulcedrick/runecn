@@ -28,7 +28,7 @@ match the originals.
 | Tabs, Collapsible, Accordion, Scroll Area | Planned |
 | Overlays: Dialog, Popover, Menu, Select, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
-| CLI that copies components into an app | [In progress](docs/registry.md): `init`, `add` and `list` |
+| CLI that copies components into an app | [In progress](docs/registry.md): `init`, `add`, `update`, `diff` and `list` |
 
 [docs/components.md](docs/components.md) is the full checklist, in build order.
 [docs/parity.md](docs/parity.md) compares each component with shadcn's pixel by pixel and lists what
