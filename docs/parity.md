@@ -1,14 +1,22 @@
 # How close it is to shadcn
 
 Compared at 2x: shadcn's CSS in Chromium 153 and runecn in Rune, both
-without a GPU. Rerun with `reference/compare.sh button`. In each image shadcn is on top, runecn below
-it, and the difference, three times brighter, at the bottom.
+without a GPU. Rerun with `reference/compare.sh <component>`. In each image it writes, shadcn is
+on top, runecn below it, and the difference, three times brighter, at the bottom. Here is Button's:
+[light](images/button-light.png), [dark](images/button-dark.png).
 
-[Light](images/button-light.png) · [Dark](images/button-dark.png)
+The pages in `reference/` are written by hand from shadcn's source at the pinned commit, with the
+Tailwind classes worked out to plain CSS. They are not the output of the shadcn CLI, and have not been
+checked against the live docs pages.
 
-`reference/button.html` is written by hand from shadcn's source at the pinned commit, with the
-Tailwind classes worked out to plain CSS. It is not the output of the shadcn CLI, and it has not been
-checked against the live docs page.
+## All twelve components
+
+Measured over every pixel of each page, light and dark, except the gallery's sidebar and its "Live"
+button, which the reference pages leave out:
+
+- Every flat area is within 2 out of 255 of shadcn's, usually equal.
+- What is left is on edges: glyphs, icons, rounded corners and scaled pictures, where the two
+  rasterizers blend differently. No pixel is more than 112 out of 255 apart.
 
 ## Button
 
@@ -37,6 +45,27 @@ Matches, in light and dark, for all six variants and four sizes:
 - `render`, shadcn's way to turn a button into a link. Rune's `headless::Button` is always a button.
 - Right-to-left layout hasn't been tested.
 
+## The simple components
+
+| Component | Difference | Why |
+| --- | --- | --- |
+| Avatar | In light mode the hairline over a picture is multiplied into it; shadcn keeps the darker of the two | Rune's `Darken` paints the clear middle of the border black. |
+| Alert | A long description can break its lines elsewhere | shadcn uses `text-wrap: pretty`. Rune has it for a whole app (`rune::text::set_pretty_wrap`), not for one text. |
+| Empty | Lines are balanced by searching for the narrowest width that fits | Rune has no `text-wrap: balance`. The lines break in the same place on the gallery's page. |
+| Empty | The dashes are a fixed 3 points on, 3 off | Chromium stretches them a little to fit each side. |
+| Skeleton | Stands still under reduced motion; shadcn's keeps pulsing | Rune's loops stop then, and it is kinder. Spinner keeps turning, as shadcn's does. |
+
+The comparisons show Skeleton and Spinner at the start of their loop. Their timing is Tailwind's, read
+from its source, not compared frame by frame.
+
+Left out for now:
+
+- `render`, which turns a Badge into a link or a button, and `aria-invalid` on it.
+- Clicking a Label to focus its control. It comes with Field.
+- A Spinner inside a Button or a Badge, and a Kbd inside a Tooltip.
+- Underlined links inside Alert and Empty text.
+- A border under a Card's header, which shadcn pads for when you add one.
+
 ## Built on `rune-headless`, not `rune-kit`
 
 Each component paints itself and takes behaviour from `rune-headless`. Button was the test.
@@ -63,7 +92,7 @@ adds the role, name, Enter and Space, focus, and disabled handling. That is the 
 Base UI, and `rune-kit`'s Button is built on the same thing. It also suits copying source into an
 app: `button.rs` is one file that depends on the theme and on Rune.
 
-The cost is more code per component: about 360 lines for Button. It will be highest for the
+The cost is more code per component: about 336 lines for Button. It will be highest for the
 overlays, where the kit does a lot of layout. Dialog is the next one to test this on.
 
 `theme::kit` still fills in Rune's `Kit`, so an app can use a `rune-kit` component we haven't

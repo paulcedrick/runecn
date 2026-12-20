@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Renders a component's shadcn reference page and its gallery page at 2x, and writes
-# target/compare/<component>-<light|dark>.png: shadcn, runecn, then the difference x3.
+# target/compare/<component>-<light|dark>.png: shadcn, runecn, then the difference x3, without the
+# gallery's sidebar.
 #
 #   reference/compare.sh button
 #
@@ -25,6 +26,6 @@ for mode in light dark; do
   shot --force-device-scale-factor=2 --window-size=880,720 \
     --screenshot="$out/shadcn-$mode.png" "file://$PWD/reference/$name.html#$mode"
   target/debug/gallery --scene "$name-$mode" --scale 2 --size 880x720 --settle --snap "$out/runecn-$mode.png" 2>/dev/null
-  shot --window-size=1760,4320 --screenshot="$out/$name-$mode.png" "file://$PWD/reference/compare.html#$mode"
+  shot --window-size=1408,4320 --screenshot="$out/$name-$mode.png" "file://$PWD/reference/compare.html#$mode"
   echo "target/compare/$name-$mode.png"
 done

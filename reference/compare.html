@@ -4,6 +4,7 @@
 <canvas id="c"></canvas>
 <script>
   // Opened by compare.sh, with the mode as the fragment.
+  const SIDEBAR = 176 * 2; // the gallery's, which the reference pages leave empty
   const load = (src) => new Promise((done) => {
     const image = new Image();
     image.onload = () => done(image);
@@ -12,12 +13,12 @@
   (async () => {
     const mode = location.hash.slice(1);
     const [a, b] = await Promise.all(["shadcn", "runecn"].map((n) => load(`../target/compare/${n}-${mode}.png`)));
-    const { width: w, height: h } = a;
+    const [w, h] = [a.width - SIDEBAR, a.height];
     c.width = w;
     c.height = h * 3;
     const g = c.getContext("2d");
-    g.drawImage(a, 0, 0);
-    g.drawImage(b, 0, h);
+    g.drawImage(a, -SIDEBAR, 0);
+    g.drawImage(b, -SIDEBAR, h);
     const [pa, pb] = [g.getImageData(0, 0, w, h), g.getImageData(0, h, w, h)];
     for (let i = 0; i < pa.data.length; i++) {
       if (i % 4 !== 3) pa.data[i] = 3 * Math.abs(pa.data[i] - pb.data[i]);

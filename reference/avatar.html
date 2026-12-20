@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  shadcn's Avatar in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Avatar" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/avatar.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Avatar reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.avatar { position: relative; display: flex; flex-shrink: 0; width: 32px; height: 32px; border-radius: 9999px; user-select: none; }
+.avatar.small { width: 24px; height: 24px; } .avatar.large { width: 40px; height: 40px; }
+.avatar::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: 9999px; mix-blend-mode: darken; }
+.dark .avatar::after { mix-blend-mode: lighten; }
+.avatar img { aspect-ratio: 1; width: 100%; height: 100%; object-fit: cover; border-radius: 9999px; }
+.fallback { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border-radius: 9999px; background: var(--muted); color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
+.small .fallback { font-size: 12px; line-height: 16px; }
+
+.dot {
+  position: absolute; right: 0; bottom: 0; z-index: 10; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px;
+  width: 10px; height: 10px; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 2px var(--background);
+}
+.small .dot { width: 8px; height: 8px; } .large .dot { width: 12px; height: 12px; }
+.dot svg { width: 8px; height: 8px; } .small .dot svg { display: none; }
+.group { display: flex; } .group > :not(:last-child) { margin-inline-end: -8px; }
+.group > .avatar { box-shadow: 0 0 0 2px var(--background); }
+.count {
+  position: relative; display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 9999px;
+  background: var(--muted); color: var(--muted-foreground); font-size: 14px; line-height: 20px; box-shadow: 0 0 0 2px var(--background);
+}
+.count svg { width: 16px; height: 16px; }
+.group:has(.large) .count { width: 40px; height: 40px; } .group:has(.small) .count { width: 24px; height: 24px; }
+.group:has(.large) .count svg { width: 20px; height: 20px; } .group:has(.small) .count svg { width: 12px; height: 12px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const sizes = ["small", "", "large"]
+const face = (n) => `<img src="../gallery/assets/face-${n}.png">`
+const initials = `<span class="fallback">AL</span>`
+const dot = (icon = "") => `<span class="dot">${icon}</span>`
+const avatar = (size, body) => `<span class="avatar ${size}">${body}</span>`
+const all = (body) => `<div class="row" style="gap: 8px">${sizes.map((s) => avatar(s, body)).join("")}</div>`
+const pair = (a, b) => `<div class="row" style="gap: 48px">${all(a)}${all(b)}</div>`
+const groups = (count) => `<div class="row" style="gap: 32px">${sizes.map((s) =>
+  `<div class="group">${[1, 2, 3].map((n) => avatar(s, face(n))).join("")}${count ? `<div class="count">${count}</div>` : ""}</div>`).join("")}</div>`
+page(
+  section("Picture and fallback", pair(face(1), initials)),
+  section("Badge", pair(face(1) + dot(), initials + dot())),
+  section("Badge with an icon", pair(face(1) + dot(icons.plus), initials + dot(icons.check))),
+  section("Group", groups()),
+  section("Group with a count", groups("+3")),
+  section("Group with an icon", groups(icons.plus)),
+)
+</script>

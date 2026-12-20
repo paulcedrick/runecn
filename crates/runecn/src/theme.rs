@@ -9,7 +9,10 @@
 //!
 //! 1rem is 16 points.
 
-use rune::{Color, Curve, Easing, Shadow, TextStyle, color::oklch, color::oklcha};
+use rune::{
+    Color, Curve, Easing, El, Shadow, TextDecoration, TextStyle, color::oklch, color::oklcha, el,
+    text,
+};
 use rune_kit_core::{
     ButtonMetrics, BySize, Elevation, FieldMetrics, FocusRingMetrics, IconButtonMetrics, Kit,
     KitExt, KitTheme, Motion, PaletteFocus, PaletteSeed, PopoverMetrics, Radius, StateColors, Type,
@@ -141,6 +144,37 @@ pub const TRANSITION: Curve = Curve::tween(0.15, Easing::cubic(0.4, 0.0, 0.2, 1.
 
 /// Width of the `focus-visible:ring-3` halo, drawn outside the control's border.
 pub const RING_WIDTH: f32 = 3.0;
+
+/// `underline-offset-4`, measured from the baseline.
+const UNDERLINE_OFFSET: f32 = 4.0;
+/// Where Geist draws an underline below the baseline, in ems. Rune adds its offset to this; CSS
+/// replaces it.
+const GEIST_UNDERLINE: f32 = 0.1;
+
+/// Text with `hover:underline underline-offset-4`, underlined while the nearest `hover_group` is
+/// hovered, or always when `hovered`. Rune has no hover style for underlines, so this holds a plain
+/// and an underlined copy and shows one of them.
+pub fn underline_on_hover(s: &str, font: TextStyle, ink: Color, hovered: bool) -> El {
+    let plain = || text(s).font(font).color(ink);
+    let offset = UNDERLINE_OFFSET - GEIST_UNDERLINE * font.size;
+    let underlined = plain().text_decoration(TextDecoration::underline(0..s.len()).offset(offset));
+    if hovered {
+        return underlined;
+    }
+    let instant = Curve::Instant;
+    el().child(
+        plain()
+            .group_opacity(1.0, 0.0)
+            .group_motion(instant, instant),
+    )
+    .child(
+        underlined
+            .absolute(0.0, 0.0)
+            .group_opacity(0.0, 1.0)
+            .group_motion(instant, instant)
+            .a11y_hidden(),
+    )
+}
 
 /// Tailwind's box shadows.
 pub mod shadow {

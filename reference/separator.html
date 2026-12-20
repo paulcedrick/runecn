@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  shadcn's Separator in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is the classes in bases/base/ui/separator.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Separator reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.separator { flex-shrink: 0; background: var(--border); }
+.horizontal { height: 1px; width: 100%; }
+.vertical { width: 1px; align-self: stretch; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+page(
+  section("Horizontal", `<div style="width: 384px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 20px">
+    <div>The theme and Button came first.</div><div class="separator horizontal"></div><div>The simple components build on them.</div></div>`),
+  section("Vertical", `<div style="display: flex; height: 20px; align-items: center; gap: 16px; font-size: 14px; line-height: 20px">
+    <div>Blog</div><div class="separator vertical"></div><div>Docs</div><div class="separator vertical"></div><div>Source</div></div>`),
+)
+</script>

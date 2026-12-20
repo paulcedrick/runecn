@@ -21,8 +21,10 @@ from there. Write each component to be read and edited by a stranger.
    - Same variant and size names as shadcn. Builder shape: `Name::new(..).option(..).build(&k)`, as
      in `rune-kit`.
    - Interactive components take `.state(State)` to force one look, so the gallery can show them all.
-3. Add a page to the gallery with `<name>-light` and `<name>-dark` scenes.
+3. Add a page to `gallery/src/pages.rs`. Its `pages!` list makes the `<name>-light` and
+   `<name>-dark` scenes.
 4. Add `reference/<name>.html`, laid out like the gallery page, with shadcn's CSS for the component.
+   `gallery.css` and `gallery.js` there hold the tokens, layout, Button and icons.
    Run `reference/compare.sh <name>` and look at both images. Box edges should land on the same
    pixel; only glyph and corner anti-aliasing should differ.
 5. Write down what you couldn't match in `docs/parity.md`, and tick it off in `docs/components.md`.
@@ -35,13 +37,17 @@ from there. Write each component to be read and edited by a stranger.
 - `focus-visible:` is `.focus_ring()` and `.focus_border()`, which follow the keyboard only.
   `.outline()` always shows; use it for a forced state.
 - `group-hover:` is `.hover_group_pointer()` on the parent and `.group_fill()` or `.group_opacity()`
-  on the child.
+  on the child. A group's own fill needs `.hover_fill()`; `.group_fill()` on it does nothing.
+- `overflow-hidden` with rounded corners is `.clip_rounded()`, which also cuts off the element's own
+  `.outline()`: put the outline on a box around it, as Card does.
+- Text colour and font don't reach children. Set them on each `text()` and `icon()`.
 - `underline-offset-*` counts from the baseline; Rune's `TextDecoration::offset` adds to the font's
   own underline position.
 
 ## Tests
 
-`crates/runecn/tests/<name>.rs` drives the component through `rune::Runtime`, with no window. Test
+`crates/runecn/tests/<name>.rs` drives the component through `rune::Runtime`, with no window. Run them
+with `cargo test -p runecn`; plain `cargo test` only covers the gallery, which has none. Test
 what a user would notice: that live hover and focus look like the forced states the gallery shows,
 that presses run handlers, that disabled ones don't, that icon-only controls have a name. Looks are
 checked with `reference/compare.sh`, not with tests that repeat constants.

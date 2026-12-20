@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  shadcn's Skeleton in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Skeleton" and "MARK: Card" (apps/v4/registry/styles/style-nova.css).
+  The pulse is left out, so this is its brightest moment, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Skeleton reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.skeleton { border-radius: calc(var(--radius) * 0.8); background: var(--muted); }
+.card {
+  --card-spacing: 16px;
+  display: flex; flex-direction: column; gap: var(--card-spacing); overflow: hidden; padding: var(--card-spacing) 0;
+  border-radius: calc(var(--radius) * 1.4); background: var(--card); color: var(--card-foreground); font-size: 14px; line-height: 20px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.card.small { --card-spacing: 12px; }
+.card:has(.card-footer) { padding-bottom: 0; }
+.card:has(> img:first-child) { padding-top: 0; }
+.card-header { display: grid; grid-auto-rows: min-content; align-items: start; gap: 4px; padding: 0 var(--card-spacing); }
+.card-header:has(.card-action) { grid-template-columns: 1fr auto; }
+.card-header:has(.card-description) { grid-template-rows: auto auto; }
+.card-title { font-size: 16px; line-height: 1.375; font-weight: 500; }
+.small .card-title { font-size: 14px; }
+.card-description { color: var(--muted-foreground); }
+.card-action { grid-column-start: 2; grid-row: 1 / span 2; align-self: start; justify-self: end; }
+.card-content { padding: 0 var(--card-spacing); }
+.card-footer { display: flex; align-items: center; padding: var(--card-spacing); border-top: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 50%, transparent); }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const bar = (w) => `<div class="skeleton" style="width: ${w}px; height: 16px"></div>`
+page(
+  section("A person", `<div class="row"><div class="skeleton" style="width: 48px; height: 48px; border-radius: 9999px"></div>
+    <div style="display: grid; gap: 8px">${bar(250)}${bar(200)}</div></div>`),
+  section("A card", `<div class="card" style="width: 320px"><div class="card-content" style="display: grid; gap: 8px">${bar(192)}${bar(144)}</div>
+    <div class="card-content"><div class="skeleton" style="height: 160px"></div></div></div>`),
+)
+</script>

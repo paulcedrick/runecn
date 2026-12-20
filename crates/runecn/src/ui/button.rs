@@ -4,13 +4,13 @@
 //! `rune-headless` supplies the role, keyboard activation and disabled handling that Base UI's
 //! `Button` supplies there; everything painted is here.
 
-use rune::{
-    Color, El, Icon, IntoPressHandler, TextDecoration, TextStyle, TxHandler, el, icon, row, text,
-};
+use rune::{Color, El, Icon, IntoPressHandler, TextStyle, TxHandler, el, icon, row, text};
 use rune_headless as headless;
 use rune_kit_core::{Kit, State};
 
-use crate::theme::{MEDIUM, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, weight};
+use crate::theme::{
+    MEDIUM, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, underline_on_hover, weight,
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonVariant {
@@ -32,12 +32,6 @@ pub enum ButtonSize {
     Default,
     Lg,
 }
-
-/// `underline-offset-4`, measured from the baseline.
-const UNDERLINE_OFFSET: f32 = 4.0;
-/// Where Geist draws an underline below the baseline, in ems. Rune adds its offset to this; CSS
-/// replaces it.
-const GEIST_UNDERLINE: f32 = 0.1;
 
 /// `.cn-button-variant-*`.
 struct Skin {
@@ -265,7 +259,6 @@ impl Button {
         let m = Metrics::new(self.size, matches!(self.content, Content::Icon(_)), &t);
         let focused = self.state == State::Focus;
         let hovered = matches!(self.state, State::Hover | State::Pressed);
-        let underline = self.variant == ButtonVariant::Link;
 
         // `bg-clip-padding` under a transparent border: the fill stops one point short of the box
         // on every side, and that gap is where the focus border shows.
@@ -309,7 +302,12 @@ impl Button {
                 if let Some(i) = start {
                     e = e.child(glyph(i));
                 }
-                e = e.child(label(&self.label, m.font, skin.ink, underline, hovered));
+                let label = if self.variant == ButtonVariant::Link {
+                    underline_on_hover(&self.label, m.font, skin.ink, hovered)
+                } else {
+                    text(&self.label).font(m.font).color(skin.ink)
+                };
+                e = e.child(label.a11y_hidden());
                 if let Some(i) = end {
                     e = e.child(glyph(i));
                 }
@@ -335,30 +333,4 @@ impl Button {
         }
         b.build()
     }
-}
-
-/// The label. Rune has no hover style for underlines, so a link holds a plain and an underlined
-/// copy and shows one of them.
-fn label(s: &str, font: TextStyle, ink: Color, underline_on_hover: bool, hovered: bool) -> El {
-    let plain = || text(s).font(font).color(ink).a11y_hidden();
-    if !underline_on_hover {
-        return plain();
-    }
-    let offset = UNDERLINE_OFFSET - GEIST_UNDERLINE * font.size;
-    let underlined = plain().text_decoration(TextDecoration::underline(0..s.len()).offset(offset));
-    if hovered {
-        return underlined;
-    }
-    let instant = rune::Curve::Instant;
-    el().child(
-        plain()
-            .group_opacity(1.0, 0.0)
-            .group_motion(instant, instant),
-    )
-    .child(
-        underlined
-            .absolute(0.0, 0.0)
-            .group_opacity(0.0, 1.0)
-            .group_motion(instant, instant),
-    )
 }

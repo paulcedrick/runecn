@@ -13,26 +13,19 @@ take it from the kit's source.
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
 | [x] Button | `Button` | `Button`, `IconButton` |
+| [x] Badge | looks only | `Badge` |
+| [x] Separator | looks only | `Divider` |
+| [x] Label | looks only | inside `Field` |
+| [x] Kbd | looks only | `Keybind` |
+| [x] Card | looks only | `Card` |
+| [x] Alert | looks only | `Callout` |
+| [x] Skeleton | looks only | `Skeleton` |
+| [x] Spinner | looks only | `Spinner` |
+| [x] Avatar | none | none (an image with a fallback) |
+| [x] Aspect Ratio | looks only | `AspectRatio` is a media viewer type, not a component |
+| [x] Empty | looks only | none |
 
-## 1. Looks only
-
-Quick, and they settle type, spacing and surfaces.
-
-| Component | `rune-headless` | `rune-kit` |
-| --- | --- | --- |
-| [ ] Badge | looks only | `Badge` |
-| [ ] Separator | looks only | `Divider` |
-| [ ] Label | looks only | inside `Field` |
-| [ ] Kbd | looks only | `Keybind` |
-| [ ] Card | looks only | `Card` |
-| [ ] Alert | looks only | `Callout` |
-| [ ] Skeleton | looks only | `Skeleton` |
-| [ ] Spinner | looks only | `Spinner` |
-| [ ] Avatar | none | none (an image with a fallback) |
-| [ ] Aspect Ratio | looks only | `AspectRatio` is a media viewer type, not a component |
-| [ ] Empty | looks only | none |
-
-## 2. Form controls
+## 1. Form controls
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
@@ -49,7 +42,7 @@ Quick, and they settle type, spacing and surfaces.
 | [ ] Button Group | looks only | none |
 | [ ] Input Group | looks only | none |
 
-## 3. Showing and hiding in place
+## 2. Showing and hiding in place
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |
@@ -58,7 +51,7 @@ Quick, and they settle type, spacing and surfaces.
 | [ ] Accordion | `Disclosure` per item | `Accordion` |
 | [ ] Scroll Area | scroll bar behaviour in `scroll_bar` | `ScrollBarStyle` |
 
-## 4. Overlays
+## 3. Overlays
 
 Dialog first: it settles the backdrop, layering, and enter and exit motion for the rest.
 
@@ -80,7 +73,7 @@ Dialog first: it settles the backdrop, layering, and enter and exit motion for t
 
 Rune and shadcn use "sheet" and "drawer" the other way round.
 
-## 5. Larger pieces
+## 4. Larger pieces
 
 | Component | `rune-headless` | `rune-kit` |
 | --- | --- | --- |

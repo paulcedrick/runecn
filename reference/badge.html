@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  shadcn's Badge in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is Nova's "MARK: Badge" (apps/v4/registry/styles/style-nova.css) and the
+  classes in bases/base/ui/badge.tsx, with Tailwind v4.3.5's utilities written
+  out by hand. Open with #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Badge reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.badge {
+  display: inline-flex; width: fit-content; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap;
+  height: 20px; gap: 4px; padding: 2px 8px; border: 1px solid transparent; border-radius: calc(var(--radius) * 2.6);
+  font-size: 12px; line-height: 16px; font-weight: 500;
+}
+.badge svg { width: 12px; height: 12px; }
+.badge.start { padding-left: 6px; } .badge.end { padding-right: 6px; }
+.b-default { background: var(--primary); color: var(--primary-foreground); }
+.b-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.b-destructive { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+.dark .b-destructive { background: color-mix(in oklab, var(--destructive) 20%, transparent); }
+.b-outline { border-color: var(--border); color: var(--foreground); }
+.b-ghost.hover { background: var(--muted); color: var(--muted-foreground); }
+.dark .b-ghost.hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.b-link { color: var(--primary); text-underline-offset: 4px; }
+.b-link.hover { text-decoration-line: underline; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const variants = ["Default", "Secondary", "Destructive", "Outline", "Ghost", "Link"]
+page(
+  section("Variants", ["rest", "hover"].map((state) => row(state, variants.map((v) =>
+    `<span class="badge b-${v.toLowerCase()} ${state}">${v}</span>`))).join("")),
+  section("With an icon", `<div class="row" style="gap: 8px">
+    <span class="badge b-secondary start">${icons.badgeCheck}Verified</span>
+    <span class="badge b-outline end">Bookmark${icons.bookmark}</span>
+    <span class="badge b-destructive start">${icons.circleAlert}Failed</span></div>`),
+)
+</script>
