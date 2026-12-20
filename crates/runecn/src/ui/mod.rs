@@ -5,6 +5,7 @@ pub mod aspect_ratio;
 pub mod avatar;
 pub mod badge;
 pub mod button;
+pub mod button_group;
 pub mod card;
 pub mod checkbox;
 pub mod dialog;

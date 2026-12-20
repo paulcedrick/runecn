@@ -9,7 +9,8 @@ use std::rc::Rc;
 use rune::{El, FocusGroupAxis, Icon, StateAccess, TxHandler, col, row};
 use rune_kit_core::{Kit, State};
 
-use super::toggle::{Joined, Toggle, ToggleSize, ToggleVariant};
+use super::theme::Joined;
+use super::toggle::{Toggle, ToggleSize, ToggleVariant};
 
 type ValueHandler = Rc<dyn Fn(StateAccess<'_>, Vec<String>)>;
 

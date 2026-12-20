@@ -122,6 +122,32 @@
       }
     },
     {
+      "name": "button-group",
+      "type": "registry:item",
+      "title": "Button Group",
+      "registryDependencies": [
+        "paulcedrick/runecn/separator",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/button_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/button_group.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "card",
       "type": "registry:item",
       "title": "Card and its header",
@@ -603,6 +629,7 @@
       "type": "registry:item",
       "title": "Toggle Group and its items",
       "registryDependencies": [
+        "paulcedrick/runecn/theme",
         "paulcedrick/runecn/toggle"
       ],
       "files": [

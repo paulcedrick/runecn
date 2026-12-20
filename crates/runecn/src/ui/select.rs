@@ -14,7 +14,9 @@ use rune::{
 use rune_headless::{self as headless, FloatingPlacement, Placement, StrHandler};
 use rune_kit_core::{Kit, State};
 
-use super::theme::{RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, shadow};
+use super::theme::{
+    Joined, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, raised_ring, shadow,
+};
 
 /// Lucide's `check`, `chevron-down` and `chevron-up` (1.94.0, ISC licence).
 macro_rules! lucide {
@@ -151,6 +153,7 @@ pub struct Select {
     open: bool,
     over_trigger: bool,
     size: SelectSize,
+    joined: Option<Joined>,
     invalid: bool,
     state: State,
     on_open: Option<OpenHandler>,
@@ -172,6 +175,7 @@ impl Select {
             open: false,
             over_trigger: true,
             size: SelectSize::Default,
+            joined: None,
             invalid: false,
             state: State::Rest,
             on_open: None,
@@ -246,6 +250,12 @@ impl Select {
 
     pub fn size(mut self, size: SelectSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// Its place in a `ButtonGroup`.
+    pub fn joined(mut self, joined: Joined) -> Self {
+        self.joined = Some(joined);
         self
     }
 
@@ -344,6 +354,12 @@ impl Select {
             (false, _) => t.input,
         };
 
+        let (mut corners, mut borders) = ([radius; 4], [1.0; 4]);
+        if let Some(joined) = self.joined {
+            corners = joined.corners(t.radius_lg());
+            borders = joined.borders();
+        }
+
         let value = text(words).font(TEXT_SM).color(ink).truncate();
         let chevron = icon(&CHEVRON_DOWN, 16.0).color(t.muted_foreground);
         let mut e = row()
@@ -353,11 +369,11 @@ impl Select {
             .gap(6.0)
             .pl(10.0)
             .pr(8.0)
-            .radius(radius)
+            .corners(corners)
             .fill(if hovered { hover } else { fill })
             .hover_fill(hover)
             .hover_motion(TRANSITION, TRANSITION)
-            .border(1.0, border)
+            .border_sides(borders, border)
             .border_layout()
             .child(value.shrink().min_w(0.0).a11y_hidden())
             .child(chevron.a11y_hidden());
@@ -367,6 +383,9 @@ impl Select {
             // Looks the same with and without focus.
             let ring = fade(t.destructive, if dark { 0.4 } else { 0.2 });
             e = e.outline(RING_WIDTH, 0.0, ring).no_focus_ring();
+        } else if self.joined.is_some() {
+            let ring = raised_ring(borders, corners, ring, focused);
+            e = e.focus_border(t.ring).child(ring);
         } else if focused {
             e = e.outline(RING_WIDTH, 0.0, ring);
         } else {

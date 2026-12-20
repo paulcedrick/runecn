@@ -206,3 +206,19 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .progress .indicator { height: 100%; background: var(--primary); }
 .progress .label { font-size: 14px; line-height: 20px; font-weight: 500; }
 .progress .value { margin-left: auto; font-size: 14px; line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* Nova's "MARK: Button Group" and the classes in bases/base/ui/button-group.tsx. */
+.buttons { display: flex; width: fit-content; align-items: stretch; }
+.buttons > * { position: relative; }
+.buttons > .focus { z-index: 10; }
+.buttons > .input { flex: 1; }
+.buttons > .xs, .buttons > .sm { border-radius: var(--radius); }
+.buttons:not(.vertical) > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.buttons:not(.vertical) > * ~ * { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; }
+.buttons.vertical { flex-direction: column; }
+.buttons.vertical > :not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.buttons.vertical > * ~ * { border-top-left-radius: 0; border-top-right-radius: 0; border-top-width: 0; }
+.buttons.nested { gap: 8px; }
+.buttons > .text { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
+.buttons > .line { width: 1px; margin: 1px 0; background: var(--input); }
+.buttons.vertical > .line { width: auto; height: 1px; margin: 0 1px; }

@@ -66,6 +66,7 @@ pages! {
     "toggle-group", "Toggle Group", form_pages::toggle_group;
     "slider", "Slider", form_pages::slider;
     "progress", "Progress", form_pages::progress;
+    "button-group", "Button Group", form_pages::button_group;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

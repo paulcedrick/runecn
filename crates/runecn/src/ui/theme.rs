@@ -149,6 +149,38 @@ pub const TRANSITION_SPRING: Spring = Spring::from_motion(0.15, 0.0);
 /// Width of the `focus-visible:ring-3` halo, drawn outside the control's border.
 pub const RING_WIDTH: f32 = 3.0;
 
+/// Where a control sits in a group whose items touch, such as a `ButtonGroup`. Only the group's outer
+/// corners are round, and each line between two items is drawn once.
+#[derive(Clone, Copy, Debug)]
+pub struct Joined {
+    pub vertical: bool,
+    pub first: bool,
+    pub last: bool,
+}
+
+impl Joined {
+    /// For `El::corners`: the corners of this item, where the group's own have `radius`.
+    pub fn corners(self, radius: f32) -> [f32; 4] {
+        let a = if self.first { radius } else { 0.0 };
+        let b = if self.last { radius } else { 0.0 };
+        if self.vertical {
+            [a, a, b, b]
+        } else {
+            [a, b, b, a]
+        }
+    }
+
+    /// For `El::border_sides`: the widths of this item's border. The item before draws the line
+    /// between the two.
+    pub fn borders(self) -> [f32; 4] {
+        match self {
+            Self { first: true, .. } => [1.0; 4],
+            Self { vertical: true, .. } => [0.0, 1.0, 1.0, 1.0],
+            Self { .. } => [1.0, 1.0, 1.0, 0.0],
+        }
+    }
+}
+
 /// The focus ring of a control that touches the next one, as in a group with joined items. Rune paints
 /// siblings in order, so a ring on the control itself would be covered on one side; shadcn lifts the
 /// control with `focus-visible:z-10`.

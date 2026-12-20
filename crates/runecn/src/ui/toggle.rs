@@ -8,7 +8,8 @@ use rune_headless as headless;
 use rune_kit_core::{Kit, State};
 
 use super::theme::{
-    MEDIUM, RING_WIDTH, TEXT_SM, TRANSITION, TRANSITION_SPRING, Tokens, fade, raised_ring, weight,
+    Joined, MEDIUM, RING_WIDTH, TEXT_SM, TRANSITION, TRANSITION_SPRING, Tokens, fade, raised_ring,
+    weight,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -63,14 +64,6 @@ impl Metrics {
             },
         }
     }
-}
-
-/// Where a toggle sits in a `ToggleGroup` with no space between its items.
-#[derive(Clone, Copy)]
-pub(super) struct Joined {
-    pub vertical: bool,
-    pub first: bool,
-    pub last: bool,
 }
 
 /// ```ignore
@@ -192,23 +185,11 @@ impl Toggle {
 
         let r = m.radius;
         let (mut corners, mut sides) = ([r; 4], [1.0; 4]);
-        if let Some(Joined {
-            vertical,
-            first,
-            last,
-        }) = self.joined
-        {
+        if let Some(joined) = self.joined {
             m.pad = 8.0;
             m.pad_by_icon = 6.0;
-            let (a, b) = (
-                if first { t.radius_lg() } else { 0.0 },
-                if last { t.radius_lg() } else { 0.0 },
-            );
-            corners = if vertical { [a, a, b, b] } else { [a, b, b, a] };
-            if !first {
-                // The item before draws the line between the two.
-                sides[if vertical { 0 } else { 3 }] = 0.0;
-            }
+            corners = joined.corners(t.radius_lg());
+            sides = joined.borders();
         }
 
         let pad = |by_icon: bool| if by_icon { m.pad_by_icon } else { m.pad };

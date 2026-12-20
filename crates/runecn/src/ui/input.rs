@@ -8,7 +8,7 @@ use rune::{Color, El, TextEdit, Tx, row};
 use rune_headless as headless;
 use rune_kit_core::{Kit, State};
 
-use super::theme::{RING_WIDTH, TEXT_SM, Tokens, fade};
+use super::theme::{Joined, RING_WIDTH, TEXT_SM, Tokens, fade};
 
 /// Fills its parent's width; set another with `.w(..)` after `build`.
 ///
@@ -32,6 +32,7 @@ pub struct Input {
     labelled_by: Option<String>,
     autofocus: bool,
     invalid: bool,
+    joined: Option<Joined>,
     state: State,
 }
 
@@ -43,6 +44,7 @@ impl Input {
             labelled_by: None,
             autofocus: false,
             invalid: false,
+            joined: None,
             state: State::Rest,
         }
     }
@@ -92,6 +94,12 @@ impl Input {
     /// Takes focus when the dialog it is in opens, instead of the first field there.
     pub fn autofocus(mut self) -> Self {
         self.autofocus = true;
+        self
+    }
+
+    /// Its place in a `ButtonGroup`. It fills what the rest of the group leaves.
+    pub fn joined(mut self, joined: Joined) -> Self {
+        self.joined = Some(joined);
         self
     }
 
@@ -162,12 +170,13 @@ impl Input {
             (true, true) => fade(t.destructive, 0.5),
         };
 
+        let corners = self
+            .joined
+            .map_or([t.radius_lg(); 4], |joined| joined.corners(t.radius_lg()));
         let mut frame = row()
-            .w_full()
-            .h_full()
             .px(10.0)
             .items_center()
-            .radius(t.radius_lg())
+            .corners(corners)
             .fill(fill)
             .border(1.0, border)
             .border_layout()
@@ -178,7 +187,7 @@ impl Input {
             .h(32.0)
             .w_full()
             .min_w(0.0)
-            .radius(t.radius_lg());
+            .corners(corners);
 
         // Browsers show a text field's focus look for a press as well as the keyboard. The border
         // turns into a ring drawn over it: `TextEdit::focused` would be late, because the view
@@ -198,6 +207,15 @@ impl Input {
         if disabled {
             e = e.layer_opacity(0.5);
         }
-        e.child(frame)
+        let Some(joined) = self.joined else {
+            return e.child(frame.w_full().h_full());
+        };
+        // The line it shares with the item before is that one's. This cuts off its own, and the
+        // focus border with it.
+        let [top, _, _, left] = joined.borders().map(|width| Some(width - 1.0));
+        let frame = frame.pin(left, top, Some(0.0), Some(0.0));
+        let cut = row().w_full().h_full().clip_rounded(0.0).child(frame);
+        // `focus-visible:z-10`: over the items beside it, or they would cover its ring.
+        e.grow(1.0).paint_order(1).child(cut)
     }
 }

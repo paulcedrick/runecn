@@ -41,7 +41,6 @@ Matches, in light and dark, for all six variants and four sizes:
 ### Left out for now
 
 - `aria-invalid` and `aria-expanded` looks: they come with Field and the menus.
-- The corner and border changes inside a Button Group.
 - `render`, shadcn's way to turn a button into a link. Rune's `headless::Button` is always a button.
 - Right-to-left layout hasn't been tested.
 
@@ -177,6 +176,26 @@ pixel more than 84, on glyph edges. A new value slides in over 150 ms with Tailw
 
 Left out: `ProgressTrack` and `ProgressIndicator` on their own, for a bar you restyle: edit the copied
 file. With no value (`None`) the track is empty, as it is in shadcn, which has no looping animation.
+
+## Button Group
+
+Every corner and shared line, and the focus rings over them, land on the same device pixel, across and
+down, with buttons, text, an Input and a Select in the group. The exception is one line between two
+buttons, a pixel off where the widths of the text before it add up to half a pixel. Flat areas are at
+most 1 apart out of 255. Text in an item after the first can start a fraction of a pixel off, which
+changes glyph edges by up to 146.
+
+Button, Input and Select take `.joined(..)`, which squares the corners and drops the border they share
+with their neighbour. In shadcn the group's CSS reaches into its children to do that. Here each item is
+a function that gets its place in the group, so a control of your own can join too.
+
+| Difference | Why |
+| --- | --- |
+| A focused button's or select's ring is painted above everything in the window | As in Toggle Group: Rune can't order siblings by focus. An Input is above its neighbours all the time instead, which looks the same unless two of them touch. |
+| An Input in a group with no width of its own is very narrow | A browser's input asks for room for about 20 letters, and Rune's for none. Give the group a width. |
+
+Left out: `render` on `ButtonGroupText`. To make the text a label for the field beside it, use a `Label`
+there instead.
 
 ## Dialog
 

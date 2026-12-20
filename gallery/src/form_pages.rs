@@ -2,11 +2,14 @@
 
 use rune::{El, TextEdit, col, row};
 use rune_kit_core::{Kit, State as Look};
-use runecn::ui::button::{Button, ButtonVariant};
+use runecn::ui::button::{Button, ButtonSize, ButtonVariant};
+use runecn::ui::button_group::{ButtonGroup, ButtonGroupText};
 use runecn::ui::checkbox::Checkbox;
+use runecn::ui::input::Input;
 use runecn::ui::label::Label;
 use runecn::ui::progress::Progress;
 use runecn::ui::radio_group::RadioGroup;
+use runecn::ui::select::{Select, SelectGroup, SelectItem};
 use runecn::ui::slider::Slider;
 use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
@@ -28,6 +31,7 @@ pub struct Form {
     pub volume: Vec<f32>,
     pub price: Vec<f32>,
     pub uploaded: f32,
+    pub query: TextEdit,
 }
 
 impl Form {
@@ -405,4 +409,124 @@ pub fn progress(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
             k,
         ))
         .child(section("Live", live, k))
+}
+
+/// Three buttons with the middle one in `look`.
+fn three<'a>(k: &'a Kit, variant: ButtonVariant, size: ButtonSize, look: Look) -> ButtonGroup<'a> {
+    let looks = [("Day", Look::Rest), ("Week", look), ("Month", Look::Rest)];
+    let group = ButtonGroup::new().label("Period");
+    looks.into_iter().fold(group, |group, (name, look)| {
+        group.item(move |at| {
+            let button = Button::new(name).variant(variant).size(size);
+            button.state(look).joined(at).build(k)
+        })
+    })
+}
+
+pub fn button_group(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    let (outline, secondary) = (ButtonVariant::Outline, ButtonVariant::Secondary);
+    let looks = [
+        ("rest", Look::Rest),
+        ("hover", Look::Hover),
+        ("focus", Look::Focus),
+        ("disabled", Look::Disabled),
+    ];
+    let states = looks.map(|(name, look)| {
+        let groups = [outline, secondary, ButtonVariant::Default]
+            .map(|variant| three(k, variant, ButtonSize::Default, look).build(k));
+        captioned(name, groups, k)
+    });
+
+    let sizes = [ButtonSize::Xs, ButtonSize::Sm, ButtonSize::Lg]
+        .map(|size| three(k, outline, size, Look::Rest).build(k));
+    let split = [secondary, ButtonVariant::Default].map(|variant| {
+        ButtonGroup::new()
+            .item(|at| Button::new("Copy").variant(variant).joined(at).build(k))
+            .separator()
+            .item(|at| {
+                let more = Button::icon(&icons::CHEVRON_DOWN, "More").variant(variant);
+                more.joined(at).build(k)
+            })
+            .build(k)
+    });
+
+    let site = TextEdit::new("example.com");
+    let fields = [Look::Rest, Look::Focus].map(|look| {
+        let text = ButtonGroup::new()
+            .item(|at| ButtonGroupText::new("https://").joined(at).build(k))
+            .item(|at| {
+                Input::new(&site)
+                    .label("Site")
+                    .state(look)
+                    .joined(at)
+                    .build(k)
+            });
+        let button = ButtonGroup::new()
+            .item(|at| {
+                let input = Input::new(&s.form.query).placeholder("Search").state(look);
+                input.joined(at).build(k)
+            })
+            .item(|at| Button::new("Go").variant(outline).joined(at).build(k));
+        let select = |look, layer: &mut Vec<El>| {
+            let currency = Select::new(format!("currency-{look:?}"))
+                .label("Currency")
+                .group(SelectGroup::new().item(SelectItem::new("eur", "€")))
+                .value(Some("eur"))
+                .state(look);
+            ButtonGroup::new()
+                .item(|at| currency.joined(at).build(k, layer))
+                .item(|at| {
+                    Input::new(&TextEdit::new("20"))
+                        .label("Amount")
+                        .joined(at)
+                        .build(k)
+                })
+                .item(|at| {
+                    let send = Button::icon(&icons::ARROW_RIGHT, "Send").variant(outline);
+                    send.joined(at).build(k)
+                })
+                .build(k)
+        };
+        let select = select(look, layer);
+        row()
+            .gap(16.0)
+            .children([text.build(k), button.build(k), select].map(|group| group.w(190.0)))
+    });
+
+    let vertical = [Look::Rest, Look::Focus].map(|look| {
+        let group = three(k, outline, ButtonSize::Default, look).vertical(true);
+        group.build(k)
+    });
+    let stacked = ButtonGroup::new()
+        .vertical(true)
+        .item(|at| Button::new("Up").variant(secondary).joined(at).build(k))
+        .separator()
+        .item(|at| Button::new("Down").variant(secondary).joined(at).build(k));
+    let nested = ButtonGroup::new()
+        .group(three(k, outline, ButtonSize::Default, Look::Rest))
+        .group(ButtonGroup::new().item(|at| {
+            let next = Button::icon(&icons::ARROW_RIGHT, "Next").variant(outline);
+            next.joined(at).build(k)
+        }));
+    let others = row()
+        .gap(16.0)
+        .items_start()
+        .children(vertical)
+        .child(stacked.build(k))
+        .child(nested.build(k));
+
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(16.0).children(states), k))
+        .child(section(
+            "Sizes and separators",
+            row()
+                .gap(16.0)
+                .items_center()
+                .children(sizes)
+                .children(split),
+            k,
+        ))
+        .child(section("With fields", col().gap(16.0).children(fields), k))
+        .child(section("Vertical and nested", others, k))
 }
