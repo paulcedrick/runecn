@@ -13,7 +13,7 @@ use std::convert::Infallible;
 use std::process::ExitCode;
 
 use anyhow::Result;
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(name = "runecn", about, version)]
@@ -78,6 +78,9 @@ struct From {
     /// committed there counts.
     #[arg(long, value_name = "FOLDER|URL")]
     registry: Option<String>,
+    /// Use the components as they were at this runecn commit, instead of the newest.
+    #[arg(long, value_name = "COMMIT")]
+    at: Option<String>,
 }
 
 /// `aspect_ratio`, as the file is called, works as well as `aspect-ratio`.
@@ -85,8 +88,13 @@ fn item_name(text: &str) -> Result<String, Infallible> {
     Ok(text.replace('_', "-"))
 }
 
-pub fn main() -> ExitCode {
-    match run(Cli::parse()) {
+/// `command` is how the user runs it, for the help: `rune cn` is a second way.
+pub fn main(command: &'static str) -> ExitCode {
+    let matches = Cli::command().bin_name(command).get_matches();
+    let result = Cli::from_arg_matches(&matches)
+        .map_err(Into::into)
+        .and_then(run);
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("error: {error:#}");

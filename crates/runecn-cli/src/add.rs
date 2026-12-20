@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -12,7 +12,7 @@ use crate::app::{App, Config};
 use crate::merge::{Merge, merge};
 use crate::modules::{Modules, join};
 use crate::plan::Plan;
-use crate::registry::{Item, module};
+use crate::registry::{Item, REPO, module};
 use crate::source::{Snapshot, Source, short};
 use crate::{From, Options};
 
@@ -58,20 +58,16 @@ pub fn init(options: &Options) -> Result<()> {
 pub fn add(components: &[String], overwrite: bool, options: &Options) -> Result<()> {
     let app = App::find(&std::env::current_dir()?)?;
     let root = app.root.clone();
-    if copy(app, components, overwrite, &options.from, options.then())? {
-        check(&root)?;
-    }
-    Ok(())
+    let written = copy(app, components, overwrite, &options.from, options.then())?;
+    written.map_or(Ok(()), |fit| fit.check(&root, "add", components))
 }
 
 pub fn update(components: &[String], overwrite: bool, options: &Options) -> Result<()> {
     let mut app = App::find(&std::env::current_dir()?)?;
     let root = app.root.clone();
     let names = installed(&mut app, components)?;
-    if copy(app, &names, overwrite, &options.from, options.then())? {
-        check(&root)?;
-    }
-    Ok(())
+    let written = copy(app, &names, overwrite, &options.from, options.then())?;
+    written.map_or(Ok(()), |fit| fit.check(&root, "update", components))
 }
 
 pub fn diff(components: &[String], from: &From) -> Result<()> {
@@ -106,7 +102,7 @@ fn installed(app: &mut App, components: &[String]) -> Result<Vec<String>> {
 
 pub fn list(from: &From) -> Result<()> {
     let source = Source::open(from.registry.as_deref())?;
-    let latest = source.latest()?;
+    let latest = source.snapshot(from.at.as_deref())?;
     let app = App::find(&std::env::current_dir()?).ok();
     let installed = app.and_then(|app| app.config).map(|c| c.installed);
     for item in &latest.registry.items {
@@ -121,19 +117,31 @@ pub fn list(from: &From) -> Result<()> {
 }
 
 /// Brings items, and what they need, to the newest version, setting the app up first if that hasn't
-/// been done. Returns whether anything was written.
-fn copy(mut app: App, names: &[String], overwrite: bool, from: &From, then: Then) -> Result<bool> {
+/// been done. Returns nothing if nothing was written.
+fn copy(
+    mut app: App,
+    names: &[String],
+    overwrite: bool,
+    from: &From,
+    then: Then,
+) -> Result<Option<Fit>> {
     let is_new_app = app.config.is_none();
     let had = app.config.as_ref().map(|config| config.installed.clone());
     let mut config = app.config.take().unwrap_or_else(Config::new);
     let source = Source::open(from.registry.as_deref())?;
-    let new = source.latest()?;
+    let new = source.snapshot(from.at.as_deref())?;
 
     let mut wanted = names.to_vec();
     if is_new_app {
         wanted.extend(BASE.map(String::from));
     }
     let items = new.resolve(&wanted)?;
+    let fit = Fit {
+        uses: app.rune_commit(),
+        tested: items
+            .first()
+            .map_or(String::new(), |item| item.meta.rune.rev.clone()),
+    };
 
     let mut plan = Plan::new(&app.root);
     let ui = app.root.join(&config.dir);
@@ -176,11 +184,11 @@ fn copy(mut app: App, names: &[String], overwrite: bool, from: &From, then: Then
         });
     }
     if plan.changes.is_empty() && had.is_some_and(|had| had.keys().eq(config.installed.keys())) {
-        println!("Nothing to change: this is the newest version.");
-        return Ok(false);
+        println!("Nothing to change: this version is in the app already.");
+        return Ok(None);
     }
     if then == Then::Diff {
-        return Ok(false);
+        return Ok(None);
     }
     // Last, so that stopping halfway never records a file that wasn't written.
     let path = app.root.join(Config::FILE);
@@ -189,19 +197,23 @@ fn copy(mut app: App, names: &[String], overwrite: bool, from: &From, then: Then
     plan.push(path, what, note, config.render());
 
     plan.print();
-    if !left_behind.is_empty() {
+    // With an older commit asked for, what they have is not older than this.
+    if !left_behind.is_empty() && from.at.is_none() {
         let names = left_behind.join(" ");
         println!("\nThere are newer versions of other components: runecn update {names}");
     }
+    if !fit.is_tested() {
+        println!("\n{}", fit.describe());
+    }
     if then == Then::List {
         println!("\nThis was a dry run: nothing was written.");
-        return Ok(false);
+        return Ok(None);
     }
     plan.write()?;
     if is_new_app {
         print_setup(needs_mod_line);
     }
-    Ok(true)
+    Ok(Some(fit))
 }
 
 /// Plans the files of one item. `was` is the commit the app's copy came from.
@@ -377,18 +389,65 @@ Components take a kit: `crate::ui::theme::kit(dark)`."
     );
 }
 
-/// Lets the compiler decide whether the app and the components fit together.
-fn check(root: &PathBuf) -> Result<()> {
-    println!("\nRunning cargo check");
-    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| OsString::from("cargo"));
-    let status = Command::new(cargo)
-        .arg("check")
-        .current_dir(root)
-        .status()
-        .context("can't run cargo")?;
-    ensure!(
-        status.success(),
-        "the files were copied, but the app doesn't compile"
-    );
-    Ok(())
+/// The app's Rune commit beside the one the components were tested on. They rarely match, because
+/// `rune new` takes the newest, and it rarely matters.
+struct Fit {
+    uses: Option<String>,
+    tested: String,
+}
+
+impl Fit {
+    fn is_tested(&self) -> bool {
+        // The app may have a short hash.
+        let uses = self.uses.as_ref();
+        uses.is_some_and(|uses| uses.len() >= 7 && self.tested.starts_with(uses.as_str()))
+    }
+
+    fn describe(&self) -> String {
+        let uses = self.uses.as_ref().map_or_else(
+            || "This app's Rune commit can't be told".to_owned(),
+            |uses| format!("This app uses Rune {}", short(uses)),
+        );
+        let tested = short(&self.tested);
+        format!("{uses}; the components were tested on {tested}.")
+    }
+
+    /// Lets the compiler decide whether the app and the components fit together.
+    fn check(&self, root: &Path, command: &str, names: &[String]) -> Result<()> {
+        println!("\nRunning cargo check");
+        let cargo = std::env::var_os("CARGO").unwrap_or_else(|| OsString::from("cargo"));
+        let status = Command::new(cargo)
+            .arg("check")
+            .current_dir(root)
+            .status()
+            .context("can't run cargo")?;
+        if status.success() {
+            return Ok(());
+        }
+        if self.is_tested() {
+            eprintln!(
+                "\nThe components were tested on this app's Rune commit, so the cause is likely elsewhere."
+            );
+        } else {
+            let names = names
+                .iter()
+                .map(|name| format!(" {name}"))
+                .collect::<String>();
+            eprintln!(
+                "
+{}
+If the errors are in the copied files, there are two ways out.
+
+  Move the app to the Rune commit they were tested on:
+    rune pins sync --rev {}
+
+  Or take an older version of them, from https://github.com/{REPO}/commits/main/registry.json:
+    runecn {command}{names} --at <commit>
+",
+                self.describe(),
+                self.tested
+            );
+        }
+        bail!("the files were copied, but the app doesn't compile")
+    }
 }

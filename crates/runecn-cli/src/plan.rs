@@ -44,12 +44,14 @@ impl Plan {
         });
     }
 
-    /// A path as the user would write it.
+    /// A path as the user would write it: `src/main.rs`, or `../Cargo.toml` for a workspace's.
     pub fn show(&self, path: &Path) -> String {
-        path.strip_prefix(&self.root)
-            .unwrap_or(path)
-            .display()
-            .to_string()
+        for (up, dir) in self.root.ancestors().enumerate() {
+            if let Ok(inside) = path.strip_prefix(dir) {
+                return "../".repeat(up) + &inside.display().to_string();
+            }
+        }
+        path.display().to_string()
     }
 
     pub fn print(&self) {

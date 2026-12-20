@@ -1,8 +1,8 @@
 # The registry
 
 How someone will run one command and get a component's source, and everything it needs, in their own
-app. The design is agreed and was tested with a throwaway script. Steps 1 to 4 of the
-[build order](#build-order) are done: `init`, `add`, `update`, `diff` and `list` work.
+app. The design is agreed and was tested with a throwaway script. Steps 1 to 6 of the
+[build order](#build-order) are done: everything here works except what needs the repo to be public.
 
 ```
 runecn add button
@@ -143,6 +143,9 @@ the files, and lets `cargo check` decide. If that fails, it offers two ways out:
 - `rune pins sync --rev <tested commit>`, to move the app to the commit we tested.
 - `runecn add button --at <runecn commit>`, to take an older version of the component.
 
+If the commits do match, it says that instead, because neither would help. The app's commit comes from its
+`rune` line, or from `Cargo.lock` when that line names a branch or a tag.
+
 *Alternative: refuse unless the commits match.* Safe, but it would refuse almost everyone, including an
 app made a minute ago, for changes that rarely matter.
 
@@ -196,7 +199,8 @@ will look for.
 
 Install the same program as `rune-cn` too. `rune` runs any `rune-<name>` program it finds, so
 `rune cn add button` works and `rune --list` shows it. `rune` passes the app's folder and Rune commit in
-`RUNE_WORKSPACE_ROOT` and `RUNE_PINNED_REV`; plain `runecn` has to find them itself.
+`RUNE_WORKSPACE_ROOT` and `RUNE_PINNED_REV`. Plain `runecn` has to find them itself, so both names do it
+the same way.
 
 *Alternative: only a Rune subcommand.* It fits Rune's advice for component libraries, but everyone
 would need Rune's CLI, and `rune runecn add` reads badly.
@@ -312,8 +316,9 @@ display on Linux. Button looked right and its press handler ran.
 
 This covers compiling Button and the theme, not whether they look the same.
 
-**Not tested:** macOS and Windows, a desktop window, hot patching the copied files, and the
-`workspace = true` and path forms of the `rune` line.
+**Not tested in the spike:** macOS and Windows, a desktop window, hot patching the copied files, and the
+`workspace = true` and path forms of the `rune` line. The finished CLI has since been tried with both
+forms, and with `rune new --android`: each app compiled.
 
 ## First version
 

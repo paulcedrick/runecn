@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail, ensure};
 use toml_edit::{Array, DocumentMut, InlineTable, Item, Table, TableLike, Value, value};
 
 use crate::registry::{CrateOptions, is_inside};
+use crate::source::git;
 
 pub struct App {
     /// The folder of the app's crate.
@@ -64,6 +65,35 @@ impl App {
             shared,
             config,
         })
+    }
+
+    /// The Rune commit the app is built with, if it can be told.
+    pub fn rune_commit(&self) -> Option<String> {
+        let mut manifest = &self.manifests[0];
+        let mut rune = dependencies(&manifest.toml)?.get("rune")?;
+        if key(rune, "workspace").is_some() {
+            manifest = &self.manifests[self.shared];
+            let workspace = manifest.toml.get("workspace")?;
+            rune = workspace.get("dependencies")?.get("rune")?;
+        }
+        if let Some(rev) = key(rune, "rev").and_then(Value::as_str) {
+            return Some(rev.to_owned());
+        }
+        if let Some(path) = key(rune, "path").and_then(Value::as_str) {
+            let path = manifest.path.parent()?.join(path);
+            let head = git(&path, ["rev-parse", "HEAD"]).ok()?;
+            return Some(String::from_utf8(head).ok()?.trim().to_owned());
+        }
+        // A branch or a tag: Cargo.lock has the commit it stood for.
+        let lock = self.root.ancestors().map(|dir| dir.join("Cargo.lock"));
+        let lock: DocumentMut = fs::read_to_string(lock.into_iter().find(|path| path.is_file())?)
+            .ok()?
+            .parse()
+            .ok()?;
+        let mut packages = lock.get("package")?.as_array_of_tables()?.iter();
+        let rune = packages.find(|package| package["name"].as_str() == Some("rune"))?;
+        let (_, commit) = rune.get("source")?.as_str()?.rsplit_once('#')?;
+        Some(commit.to_owned())
     }
 
     /// Adds each crate the app doesn't have, from wherever the app gets `rune`. Returns the edited
