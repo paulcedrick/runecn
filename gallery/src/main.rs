@@ -5,6 +5,7 @@
 
 mod form_pages;
 mod icons;
+mod new_project;
 mod pages;
 mod view;
 

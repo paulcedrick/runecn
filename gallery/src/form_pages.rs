@@ -23,6 +23,7 @@ use runecn::ui::textarea::Textarea;
 use runecn::ui::toggle::{Toggle, ToggleSize, ToggleVariant};
 use runecn::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
+use crate::new_project::{self, NewProject};
 use crate::view::{captioned, section};
 use crate::{State, icons};
 
@@ -40,6 +41,13 @@ pub struct Form {
     pub uploaded: f32,
     pub query: TextEdit,
     pub message: TextEdit,
+    pub project: NewProject,
+}
+
+impl AsMut<NewProject> for State {
+    fn as_mut(&mut self) -> &mut NewProject {
+        &mut self.form.project
+    }
 }
 
 impl Form {
@@ -48,6 +56,7 @@ impl Form {
             volume: vec![50.0],
             price: vec![20.0, 80.0],
             uploaded: 40.0,
+            project: NewProject::new(),
             ..Self::default()
         }
     }
@@ -794,4 +803,9 @@ pub fn field(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
             row().gap(16.0).items_start().children(sets),
             k,
         ))
+}
+
+/// The form controls put to use.
+pub fn form(s: &State, k: &Kit, layer: &mut Vec<El>) -> El {
+    new_project::view::<State>(&s.form.project, k, layer)
 }
