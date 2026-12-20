@@ -5,6 +5,7 @@ use rune_kit_core::{Kit, State as Look};
 use runecn::ui::checkbox::Checkbox;
 use runecn::ui::label::Label;
 use runecn::ui::radio_group::RadioGroup;
+use runecn::ui::slider::Slider;
 use runecn::ui::switch::{Switch, SwitchSize};
 use runecn::ui::textarea::Textarea;
 use runecn::ui::toggle::{Toggle, ToggleSize, ToggleVariant};
@@ -22,6 +23,18 @@ pub struct Form {
     pub saved: bool,
     pub align: Option<String>,
     pub formats: Vec<String>,
+    pub volume: Vec<f32>,
+    pub price: Vec<f32>,
+}
+
+impl Form {
+    pub fn new() -> Self {
+        Self {
+            volume: vec![50.0],
+            price: vec![20.0, 80.0],
+            ..Self::default()
+        }
+    }
 }
 
 /// The looks a control without a hover one has.
@@ -291,4 +304,59 @@ pub fn toggle_group(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
             k,
         ))
         .child(section("Live: one at a time, and several", live, k))
+}
+
+pub fn slider(s: &State, k: &Kit, _: &mut Vec<El>) -> El {
+    let looks = [
+        ("rest", Look::Rest),
+        ("hover", Look::Hover),
+        ("focus", Look::Focus),
+        ("disabled", Look::Disabled),
+    ];
+    let states = looks.map(|(name, look)| {
+        let sliders = [vec![30.0], vec![25.0, 75.0]].map(|values| {
+            let slider = Slider::new(format!("{name}-{}", values.len()), values)
+                .label("Amount")
+                .state(look, 0);
+            col().w(240.0).child(slider.build(k))
+        });
+        captioned(name, sliders, k)
+    });
+    let ends = [vec![0.0], vec![100.0], vec![0.0, 40.0, 100.0]].map(|values| {
+        let key = format!("ends-{}-{}", values[0], values.len());
+        let slider = Slider::new(key, values).label("Amount");
+        col().w(160.0).child(slider.build(k))
+    });
+    let vertical = [vec![30.0], vec![25.0, 75.0]].map(|values| {
+        Slider::new(format!("vertical-{}", values.len()), values)
+            .label("Amount")
+            .vertical(true)
+            .build(k)
+    });
+    let volume = Slider::new("volume", s.form.volume.clone())
+        .label("Volume")
+        .on_value_change(|s: &mut State, values| s.form.volume = values);
+    let price = Slider::new("price", s.form.price.clone())
+        .label("Price")
+        .step(5.0)
+        .on_value_change(|s: &mut State, values| s.form.price = values);
+    let live = [volume, price].map(|slider| col().w(240.0).child(slider.build(k)));
+    col()
+        .gap(32.0)
+        .child(section("States", col().gap(20.0).children(states), k))
+        .child(section(
+            "At the ends",
+            row().gap(32.0).items_center().children(ends),
+            k,
+        ))
+        .child(section(
+            "Vertical",
+            row().gap(32.0).px(8.0).h(160.0).children(vertical),
+            k,
+        ))
+        .child(section(
+            "Live",
+            row().gap(32.0).items_center().children(live),
+            k,
+        ))
 }

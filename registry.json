@@ -424,6 +424,31 @@
       }
     },
     {
+      "name": "slider",
+      "type": "registry:item",
+      "title": "Slider",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/slider.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/slider.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "spinner",
       "type": "registry:item",
       "title": "Spinner",

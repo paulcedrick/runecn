@@ -184,3 +184,18 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 .toggles.vertical.joined .toggle:last-child { border-radius: 0 0 var(--radius) var(--radius); }
 .toggles.vertical.joined .toggle { border-left-width: 1px; }
 .toggles.vertical.joined .toggle:not(:first-child) { border-top-width: 0; }
+
+/* Nova's "MARK: Slider" and the classes in bases/base/ui/slider.tsx. `--at` is a thumb's value from
+   0 to 1. Base UI places the middle of a thumb so that it stops at the ends of the track. */
+.slider { position: relative; display: flex; width: 100%; align-items: center; }
+.slider.disabled { opacity: .5; }
+.slider .track { position: relative; height: 4px; width: 100%; flex-grow: 1; overflow: hidden; border-radius: 9999px; background: var(--muted); }
+.slider .range { position: absolute; height: 100%; left: calc(6px + (100% - 12px) * var(--from)); right: calc(6px + (100% - 12px) * (1 - var(--to))); background: var(--primary); }
+.slider .range.one { left: 0; }
+.slider .thumb { position: absolute; top: 50%; left: calc(6px + (100% - 12px) * var(--at)); translate: -50% -50%; width: 12px; height: 12px; border: 1px solid var(--ring); border-radius: 9999px; background: #fff; }
+.slider .thumb.hover, .slider .thumb.focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+.slider.vertical { width: auto; height: 100%; min-height: 160px; flex-direction: column; }
+.slider.vertical .track { height: 100%; width: 4px; }
+.slider.vertical .range { width: 100%; height: auto; left: 0; right: 0; bottom: calc(6px + (100% - 12px) * var(--from)); top: calc(6px + (100% - 12px) * (1 - var(--to))); }
+.slider.vertical .range.one { bottom: 0; }
+.slider.vertical .thumb { top: auto; left: 50%; bottom: calc(6px + (100% - 12px) * var(--at)); translate: -50% 50%; }

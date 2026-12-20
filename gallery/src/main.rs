@@ -46,7 +46,7 @@ impl State {
             select: None,
             fruit: Some("blueberry".into()),
             timezone: Some("eat".into()),
-            form: form_pages::Form::default(),
+            form: form_pages::Form::new(),
             images: None,
             scene: false,
         }

@@ -145,6 +145,26 @@ Tab comes back to the item you left. All as Base UI does it.
 | In a joined group, the focused item's ring is painted above everything in the window | shadcn lifts the item over its neighbours with `z-10`. Rune has no order that depends on focus, only `El::raise`, which goes to the top. It shows only if something covers part of a focused group. |
 | `variant` and `size` are set on the group, not per item | shadcn's items take them too, for a group that sets none. |
 
+## Slider
+
+Every thumb, track and ring lands on the same device pixel: one, two and three thumbs, across and
+upright, at both ends. Flat areas are at most 1 apart out of 255, and no pixel more than 60, on the
+thumbs' curves.
+
+`rune-headless` has `Slider` and `RangeSlider`, but neither stands upright or has a third thumb, and a
+`RangeSlider` leaves a press on its track to you. So the behaviour is in `slider.rs`, after Base UI's: a
+press on the track brings the nearest thumb, a thumb pushes the next one along, each thumb is a Tab stop
+of its own, Shift with an arrow or Page Up and Down goes ten at a time, and Home and End stop at the
+neighbouring thumb.
+
+| Difference | Why |
+| --- | --- |
+| It needs a key of its own | A drag has to know how long the track is, and Rune finds that by key. |
+| `Slider::new` always takes a list of values, and so do its handlers | shadcn takes a number or a list, and draws two thumbs for a number by itself. |
+
+Left out: `minStepsBetweenValues`, `thumbCollisionBehavior` (always `push`, the default),
+`thumbAlignment` (always `edge`, as shadcn sets it), and laying it out from right to left.
+
 ## Dialog
 
 The comparison has the dialog open over the gallery's page. Every box edge lands on the same device

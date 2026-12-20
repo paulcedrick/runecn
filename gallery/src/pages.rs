@@ -64,6 +64,7 @@ pages! {
     "radio-group", "Radio Group", form_pages::radio_group;
     "toggle", "Toggle", form_pages::toggle;
     "toggle-group", "Toggle Group", form_pages::toggle_group;
+    "slider", "Slider", form_pages::slider;
 }
 
 const VARIANTS: [(&str, ButtonVariant); 6] = [

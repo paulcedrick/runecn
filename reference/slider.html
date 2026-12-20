@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  shadcn's Slider in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Slider reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.side { display: flex; align-items: center; gap: 32px; }
+.upright { height: 160px; padding: 0 8px; align-items: stretch; }
+.states { display: flex; flex-direction: column; gap: 20px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const slider = (values, kind = "", look = "") => {
+  const to = values.at(-1), from = values.length > 1 ? values[0] : 0
+  return `<div class="slider ${kind} ${look}">
+    <div class="track"><div class="range ${values.length > 1 ? "" : "one"}" style="--from:${from};--to:${to}"></div></div>
+    ${values.map((at, i) => `<div class="thumb ${i ? "" : look}" style="--at:${at}"></div>`).join("")}</div>`
+}
+const wide = (width, body) => `<div style="width:${width}px">${body}</div>`
+page(
+  section("States", `<div class="states">${["rest", "hover", "focus", "disabled"].map((name) =>
+    row(name, [[.3], [.25, .75]].map((values) => wide(240, slider(values, "", name))))).join("")}</div>`),
+  section("At the ends", `<div class="side">${[[0], [1], [0, .4, 1]].map((values) =>
+    wide(160, slider(values))).join("")}</div>`),
+  section("Vertical", `<div class="side upright">${[[.3], [.25, .75]].map((values) =>
+    slider(values, "vertical")).join("")}</div>`),
+  section("Live", `<div class="side">${[[.5], [.2, .8]].map((values) => wide(240, slider(values))).join("")}</div>`),
+)
+</script>
