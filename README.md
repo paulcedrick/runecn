@@ -36,8 +36,7 @@ in a desktop window yet.
 
 ## Add components to your app
 
-Install the CLI. You need `git`, Rust through [rustup](https://rustup.rs), and, while this repository is
-private, access to it:
+Install the CLI. You need `git`, and Rust through [rustup](https://rustup.rs):
 
 ```sh
 cargo install --locked --git https://github.com/paulcedrick/runecn runecn-cli
@@ -123,6 +122,10 @@ then the difference. Set `CHROMIUM` if Chromium or Chrome isn't on your `PATH`.
   pinned to it in `Cargo.toml`.
 - shadcn/ui: `b37b8de86abf8da35698ac8a0249118959330ed6` (2026-12-18, CLI 4.24.1), style Nova, base
   colour neutral, on Base UI. That is what `shadcn init --defaults` installs.
+
+## License
+
+[MIT](LICENSE). The font and icons have their own licenses, listed below.
 
 ## Credits
 
