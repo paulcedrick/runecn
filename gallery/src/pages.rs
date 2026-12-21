@@ -20,7 +20,7 @@ use runecn::ui::separator::Separator;
 use runecn::ui::skeleton::Skeleton;
 use runecn::ui::spinner::Spinner;
 
-use crate::view::{caption, captioned, section};
+use crate::layout::{caption, captioned, section};
 use crate::{State, form_pages, icons};
 
 pub struct Page {

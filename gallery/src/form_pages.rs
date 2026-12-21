@@ -23,8 +23,8 @@ use runecn::ui::textarea::Textarea;
 use runecn::ui::toggle::{Toggle, ToggleSize, ToggleVariant};
 use runecn::ui::toggle_group::{ToggleGroup, ToggleGroupItem};
 
+use crate::layout::{captioned, section};
 use crate::new_project::{self, NewProject};
-use crate::view::{captioned, section};
 use crate::{State, icons};
 
 #[derive(Default)]
