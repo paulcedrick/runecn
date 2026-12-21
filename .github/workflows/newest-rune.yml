@@ -1,0 +1,130 @@
+name: Newest Rune
+
+# `rune new` pins the newest commit on Rune's `dev` branch, so that is what most new users are on.
+# This tries runecn there. It reports and changes nothing: the pin in Cargo.toml only moves by hand.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  # Shared by runecn and the new app, so Rune is built once.
+  CARGO_TARGET_DIR: ${{ github.workspace }}/target
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Components on the newest Rune
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the newest Rune
+        id: newest
+        run: |
+          rev=$(git ls-remote https://github.com/anomalyco/rune refs/heads/dev | cut -f1)
+          test -n "$rev"
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+          echo "Rune $rev"
+          git init -q "$RUNNER_TEMP/rune"
+          cd "$RUNNER_TEMP/rune"
+          git fetch -q --depth 1 https://github.com/anomalyco/rune "$rev"
+          git checkout -q FETCH_HEAD
+          # Rune's own toolchain, which can be newer than the one pinned here.
+          rustup toolchain install
+          echo "RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      # From here to `rune_builds`, only Rune's code is compiled.
+      - name: Build the rune command
+        run: |
+          cargo build --locked -p rune-cli --manifest-path "$RUNNER_TEMP/rune/Cargo.toml"
+          echo "$CARGO_TARGET_DIR/debug" >> "$GITHUB_PATH"
+      - name: Move this checkout to the newest Rune
+        run: rune pins sync --rev "$REV"
+        env:
+          REV: ${{ steps.newest.outputs.rev }}
+      - name: Build the Rune crates that runecn uses
+        run: cargo build -p rune -p rune-headless -p rune-kit-core
+      - name: Make a new app with rune new, and build it
+        id: rune_builds
+        run: |
+          cd "$RUNNER_TEMP"
+          rune new app --rev "$REV"
+          cd app
+          cargo build
+        env:
+          REV: ${{ steps.newest.outputs.rev }}
+
+      # Rune is fine. Each part below runs even if another one failed.
+      - name: Build runecn and its tests
+        id: build
+        if: ${{ !cancelled() && steps.rune_builds.outcome == 'success' }}
+        run: |
+          # registry.json names the Rune commit too, and a test checks it.
+          cargo run -p runecn-cli -- build
+          cargo test --workspace --no-run
+      - name: Run runecn's tests
+        id: test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: cargo test --workspace --no-fail-fast
+      - name: Add every component to the new app, and build it
+        id: app
+        if: ${{ !cancelled() && steps.rune_builds.outcome == 'success' }}
+        run: |
+          cargo build -p runecn-cli
+          cd "$RUNNER_TEMP/app"
+          mapfile -t components < <(jq -r '.items[].name' "$GITHUB_WORKSPACE/registry.json")
+          runecn add "${components[@]}" --registry "$GITHUB_WORKSPACE"
+          cargo build
+
+      - name: Say what broke
+        if: ${{ !cancelled() }}
+        env:
+          REV: ${{ steps.newest.outputs.rev }}
+          NEWEST: ${{ steps.newest.outcome }}
+          RUNE: ${{ steps.rune_builds.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          APP: ${{ steps.app.outcome }}
+        run: |
+          if [ "$NEWEST" != success ]; then
+            result="The check couldn't get Rune or its toolchain, so nothing was tried."
+          elif [ "$RUNE" != success ]; then
+            result="Rune itself failed to build, or its own commands did. runecn wasn't tried."
+          elif [ "$BUILD" != success ]; then
+            result="Rune builds, but runecn's source doesn't compile on it."
+          elif [ "$TEST" != success ]; then
+            result="Rune builds and runecn compiles on it, but runecn's tests fail."
+          elif [ "$APP" != success ]; then
+            result="runecn passes on this Rune, but adding every component to a new app fails."
+          else
+            result="runecn's tests pass, and a new app builds with every component."
+            ok=1
+          fi
+          [ -n "${ok:-}" ] || echo "::error title=Rune ${REV:0:7}::$result"
+          {
+            echo "### $result"
+            echo
+            echo "Rune commit: [\`$REV\`](https://github.com/anomalyco/rune/commit/$REV)"
+            echo
+            echo "| Part | Result |"
+            echo "| --- | --- |"
+            echo "| Rune builds, and so does a new app | $RUNE |"
+            echo "| runecn compiles | $BUILD |"
+            echo "| runecn's tests | $TEST |"
+            echo "| A new app with every component | $APP |"
+          } >> "$GITHUB_STEP_SUMMARY"
