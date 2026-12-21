@@ -1,7 +1,7 @@
 //! Every change to an app, worked out before any of it is written.
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context, Result, ensure};
@@ -44,11 +44,13 @@ impl Plan {
         });
     }
 
-    /// A path as the user would write it: `src/main.rs`, or `../Cargo.toml` for a workspace's.
+    /// A path as the user would write it: `src/main.rs`, or `../Cargo.toml` for a workspace's. With
+    /// `/` on Windows too, where the parts we join would otherwise mix both kinds.
     pub fn show(&self, path: &Path) -> String {
         for (up, dir) in self.root.ancestors().enumerate() {
             if let Ok(inside) = path.strip_prefix(dir) {
-                return "../".repeat(up) + &inside.display().to_string();
+                let inside = inside.display().to_string();
+                return "../".repeat(up) + &inside.replace(MAIN_SEPARATOR, "/");
             }
         }
         path.display().to_string()
