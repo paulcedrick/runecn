@@ -8,6 +8,10 @@ pub const SHIFT: Mods = Mods {
     shift: true,
     ..Mods::NONE
 };
+pub const CTRL: Mods = Mods {
+    ctrl: true,
+    ..Mods::NONE
+};
 
 pub fn run<S: 'static>(
     app: S,
@@ -89,6 +93,12 @@ impl Spoken {
 
     pub fn value(&self) -> &str {
         self.0["value"].as_str().unwrap_or_default()
+    }
+
+    /// The number, the lowest and highest it can be, and the size of a step if it has steps.
+    pub fn range(&self) -> Vec<f64> {
+        let parts = self.0["range"].as_array().into_iter().flatten();
+        parts.filter_map(Value::as_f64).collect()
     }
 
     pub fn description(&self) -> &str {

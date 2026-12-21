@@ -1,0 +1,45 @@
+<!doctype html>
+<!--
+  shadcn's Button Group in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css and select.css, because other components' pages use it too. Open with
+  #dark for dark mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Button Group reference</title>
+<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="select.css">
+<style>
+.side { display: flex; align-items: flex-start; gap: 16px; }
+.rows { display: grid; gap: 16px; }
+.side > .w { width: 190px; }
+.buttons > .trigger { flex-shrink: 0; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const button = (cls, body) => `<button class="btn ${cls}" ${cls.includes("disabled") ? "disabled" : ""}>${body}</button>`
+const group = (items, cls = "") => `<div class="buttons ${cls}">${items.join("")}</div>`
+const three = (cls, look = "") =>
+  ["Day", "Week", "Month"].map((name) => button(`${cls} ${name === "Week" ? look : ""}`, name))
+const line = `<div class="line"></div>`
+const input = (value, look = "") => `<input class="input ${look}" placeholder="Search" value="${value}">`
+page(
+  section("States", `<div class="rows">${["rest", "hover", "focus", "disabled"].map((name) =>
+    row(name, ["outline", "secondary", "default"].map((cls) => group(three(cls, name))))).join("")}</div>`),
+  section("Sizes and separators", `<div class="side" style="align-items: center">${["xs", "sm", "lg"].map((size) =>
+    group(three(`outline ${size}`))).join("")}${["secondary", "default"].map((cls) =>
+    group([button(cls, "Copy"), line, button(`${cls} icon`, icons.chevronDown)])).join("")}</div>`),
+  section("With fields", `<div class="rows">${["", "focus"].map((look) => `<div class="side">${[
+    group([`<div class="text">https://</div>`, input("example.com", look)], "w"),
+    group([input("", look), button("outline", "Go")], "w"),
+    group([`<button class="trigger ${look}"><span>€</span>${icons.chevronDown}</button>`, input("20"),
+      button("outline icon", icons.arrowRight)], "w"),
+  ].join("")}</div>`).join("")}</div>`),
+  section("Vertical and nested", `<div class="side">${group(three("outline"), "vertical")}${
+    group(three("outline", "focus"), "vertical")}${
+    group([button("secondary", "Up"), line, button("secondary", "Down")], "vertical")}${
+    group([group(three("outline")), group([button("outline icon", icons.arrowRight)])], "nested")}</div>`),
+)
+</script>

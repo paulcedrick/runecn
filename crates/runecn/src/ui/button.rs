@@ -9,7 +9,8 @@ use rune_headless as headless;
 use rune_kit_core::{Kit, State};
 
 use super::theme::{
-    MEDIUM, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, underline_on_hover, weight,
+    Joined, MEDIUM, RING_WIDTH, TEXT_SM, TEXT_XS, TRANSITION, Tokens, fade, raised_ring,
+    underline_on_hover, weight,
 };
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -105,18 +106,18 @@ fn mix_oklab(a: Color, b: Color, t: f32) -> Color {
 }
 
 /// `.cn-button-size-*`. `pad` is the CSS padding, inside the border.
-struct Metrics {
-    height: f32,
-    pad: f32,
-    pad_by_icon: f32,
-    gap: f32,
-    radius: f32,
-    icon: f32,
-    font: TextStyle,
+pub(super) struct Metrics {
+    pub height: f32,
+    pub pad: f32,
+    pub pad_by_icon: f32,
+    pub gap: f32,
+    pub radius: f32,
+    pub icon: f32,
+    pub font: TextStyle,
 }
 
 impl Metrics {
-    fn new(size: ButtonSize, icon_only: bool, t: &Tokens) -> Self {
+    pub fn new(size: ButtonSize, icon_only: bool, t: &Tokens) -> Self {
         let font = weight(TEXT_SM, MEDIUM);
         let base = Metrics {
             height: 32.0,
@@ -178,7 +179,10 @@ pub struct Button {
     content: Content,
     variant: ButtonVariant,
     size: ButtonSize,
-    state: State,
+    /// In place of the ones `size` gives.
+    pub(super) metrics: Option<Metrics>,
+    joined: Option<Joined>,
+    pub(super) state: State,
     on_press: Option<TxHandler>,
 }
 
@@ -204,6 +208,8 @@ impl Button {
             content,
             variant: ButtonVariant::default(),
             size: ButtonSize::default(),
+            metrics: None,
+            joined: None,
             state: State::Rest,
             on_press: None,
         }
@@ -216,6 +222,12 @@ impl Button {
 
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// Its place in a `ButtonGroup`.
+    pub fn joined(mut self, joined: Joined) -> Self {
+        self.joined = Some(joined);
         self
     }
 
@@ -256,9 +268,19 @@ impl Button {
     pub fn build(self, k: &Kit) -> El {
         let t = k.ext::<Tokens>();
         let skin = Skin::new(self.variant, &t, k.dark);
-        let m = Metrics::new(self.size, matches!(self.content, Content::Icon(_)), &t);
+        let icon_only = matches!(self.content, Content::Icon(_));
+        let m = self
+            .metrics
+            .unwrap_or_else(|| Metrics::new(self.size, icon_only, &t));
         let focused = self.state == State::Focus;
         let hovered = matches!(self.state, State::Hover | State::Pressed);
+
+        let (mut corners, mut borders) = ([m.radius; 4], [1.0; 4]);
+        if let Some(joined) = self.joined {
+            // The small sizes round their corners less, but not in a group.
+            corners = joined.corners(t.radius_lg());
+            borders = joined.borders();
+        }
 
         // `bg-clip-padding` under a transparent border: the fill stops one point short of the box
         // on every side, and that gap is where the focus border shows.
@@ -267,7 +289,7 @@ impl Button {
             .absolute(0.0, 0.0)
             .w_full()
             .h_full()
-            .radius(m.radius - 1.0)
+            .corners(corners.map(|r| (r - 1.0).max(0.0)))
             .fill(if hovered { skin.hover } else { skin.fill })
             .group_fill(skin.hover)
             .group_motion(TRANSITION, TRANSITION);
@@ -276,9 +298,9 @@ impl Button {
             .h(m.height)
             .center()
             .gap(m.gap)
-            .radius(m.radius)
-            .border(
-                1.0,
+            .corners(corners)
+            .border_sides(
+                borders,
                 if focused {
                     skin.focus_border
                 } else {
@@ -287,7 +309,6 @@ impl Button {
             )
             .border_layout()
             .focus_border(skin.focus_border)
-            .focus_ring(RING_WIDTH, 0.0, skin.ring)
             .hover_group_pointer()
             .press_offset(0.0, 1.0)
             .press_motion(TRANSITION, TRANSITION)
@@ -315,8 +336,12 @@ impl Button {
             }
         };
 
-        if focused {
+        if self.joined.is_some() {
+            e = e.child(raised_ring(borders, corners, skin.ring, focused));
+        } else if focused {
             e = e.outline(RING_WIDTH, 0.0, skin.ring);
+        } else {
+            e = e.focus_ring(RING_WIDTH, 0.0, skin.ring);
         }
         if self.state == State::Pressed {
             e = e.offset(0.0, 1.0);

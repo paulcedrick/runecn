@@ -1,0 +1,26 @@
+<!doctype html>
+<!--
+  shadcn's Textarea in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Textarea reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.textarea { width: 240px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const states = { rest: "", focus: "", disabled: "disabled", invalid: "aria-invalid=true" }
+const area = (value, state = "", attrs = "") =>
+  `<textarea class="textarea ${state}" ${attrs} placeholder="Tell us about yourself">${value}</textarea>`
+page(
+  section("States", Object.entries(states).map(([name, attrs]) =>
+    row(name, ["", "I make compilers.\nAnd tea."].map((value) => area(value, name, attrs)))).join("")),
+  section("Grown", area("One\nTwo\nThree\nFour\nFive")),
+)
+</script>
