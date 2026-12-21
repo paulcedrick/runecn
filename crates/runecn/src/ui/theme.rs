@@ -10,8 +10,8 @@
 //! 1rem is 16 points.
 
 use rune::{
-    Color, Curve, Easing, El, Shadow, TextDecoration, TextStyle, color::oklch, color::oklcha, el,
-    text,
+    Color, Curve, Easing, El, Shadow, Spring, TextDecoration, TextStyle, color::oklch,
+    color::oklcha, el, text,
 };
 use rune_kit_core::{
     ButtonMetrics, BySize, Elevation, FieldMetrics, FocusRingMetrics, IconButtonMetrics, Kit,
@@ -142,8 +142,63 @@ pub const fn weight(style: TextStyle, weight: f32) -> TextStyle {
 /// Tailwind's default transition, which `transition-all` and `transition-colors` use.
 pub const TRANSITION: Curve = Curve::tween(0.15, Easing::cubic(0.4, 0.0, 0.2, 1.0));
 
+/// The same length for a change of fill or border between two views, where Rune takes a spring and
+/// no curve: `El::motion`.
+pub const TRANSITION_SPRING: Spring = Spring::from_motion(0.15, 0.0);
+
 /// Width of the `focus-visible:ring-3` halo, drawn outside the control's border.
 pub const RING_WIDTH: f32 = 3.0;
+
+/// Where a control sits in a group whose items touch, such as a `ButtonGroup`. Only the group's outer
+/// corners are round, and each line between two items is drawn once.
+#[derive(Clone, Copy, Debug)]
+pub struct Joined {
+    pub vertical: bool,
+    pub first: bool,
+    pub last: bool,
+}
+
+impl Joined {
+    /// For `El::corners`: the corners of this item, where the group's own have `radius`.
+    pub fn corners(self, radius: f32) -> [f32; 4] {
+        let a = if self.first { radius } else { 0.0 };
+        let b = if self.last { radius } else { 0.0 };
+        if self.vertical {
+            [a, a, b, b]
+        } else {
+            [a, b, b, a]
+        }
+    }
+
+    /// For `El::border_sides`: the widths of this item's border. The item before draws the line
+    /// between the two.
+    pub fn borders(self) -> [f32; 4] {
+        match self {
+            Self { first: true, .. } => [1.0; 4],
+            Self { vertical: true, .. } => [0.0, 1.0, 1.0, 1.0],
+            Self { .. } => [1.0, 1.0, 1.0, 0.0],
+        }
+    }
+}
+
+/// The focus ring of a control that touches the next one, as in a group with joined items. Rune paints
+/// siblings in order, so a ring on the control itself would be covered on one side; shadcn lifts the
+/// control with `focus-visible:z-10`.
+///
+/// Make it a child of the control. `borders` and `corners` are the control's own.
+pub fn raised_ring(borders: [f32; 4], corners: [f32; 4], color: Color, forced: bool) -> El {
+    let [top, right, bottom, left] = borders.map(|width| Some(-width));
+    let ring = el()
+        .pin(left, top, right, bottom)
+        .corners(corners)
+        .raise()
+        .focus_ring(RING_WIDTH, 0.0, color);
+    if forced {
+        ring.outline(RING_WIDTH, 0.0, color)
+    } else {
+        ring
+    }
+}
 
 /// `underline-offset-4`, measured from the baseline.
 const UNDERLINE_OFFSET: f32 = 4.0;

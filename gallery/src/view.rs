@@ -75,8 +75,10 @@ fn sidebar(current: &str, dark: bool, k: &Kit) -> El {
                 .key("appearance"),
         );
     col()
+        .key("sidebar")
         .w(176.0)
         .h_full()
+        .scroll(Default::default())
         .px(12.0)
         .py(16.0)
         .gap(4.0)

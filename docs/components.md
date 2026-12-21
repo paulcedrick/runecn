@@ -27,22 +27,21 @@ take it from the kit's source.
 | [x] Input | `TextField` | `TextInput` |
 | [x] Dialog | `Dialog` | `Dialog` |
 | [x] Select | `Select` | `Select` |
+| [x] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
+| [x] Checkbox | `Checkbox` | `Checkbox` |
+| [x] Switch | `Switch` | `Switch` |
+| [x] Radio Group | `RadioGroup`, `RadioItem` | `RadioGroup` |
+| [x] Toggle | `Toggle` | `Button` with `.pressed(..)` |
+| [x] Toggle Group | `Segmented`, with `.as_toggle()` to pick several | `SegmentedControl` |
+| [x] Slider | `Slider`, `RangeSlider` | `Slider`, `RangeSlider` |
+| [x] Progress | none | `Progress`, with its accessibility role |
+| [x] Button Group | looks only | none |
+| [x] Input Group | looks only | none |
+| [x] Field | `FieldGroup` | `Field` |
 
 ## 1. Form controls
 
-| Component | `rune-headless` | `rune-kit` |
-| --- | --- | --- |
-| [ ] Textarea | `TextField` with `.multiline(true)` | `TextArea` |
-| [ ] Field | `FieldGroup` | `Field` |
-| [ ] Checkbox | `Checkbox` | `Checkbox` |
-| [ ] Switch | `Switch` | `Switch` |
-| [ ] Radio Group | `RadioGroup`, `RadioItem` | `RadioGroup` |
-| [ ] Toggle | `Toggle` | `Button` with `.pressed(..)` |
-| [ ] Toggle Group | `Segmented`, with `.as_toggle()` to pick several | `SegmentedControl` |
-| [ ] Slider | `Slider`, `RangeSlider` | `Slider`, `RangeSlider` |
-| [ ] Progress | none | `Progress`, with its accessibility role |
-| [ ] Button Group | looks only | none |
-| [ ] Input Group | looks only | none |
+All done.
 
 ## 2. Showing and hiding in place
 

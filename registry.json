@@ -122,6 +122,32 @@
       }
     },
     {
+      "name": "button-group",
+      "type": "registry:item",
+      "title": "Button Group",
+      "registryDependencies": [
+        "paulcedrick/runecn/separator",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/button_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/button_group.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "card",
       "type": "registry:item",
       "title": "Card and its header",
@@ -139,6 +165,32 @@
         "rune": {
           "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
           "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:item",
+      "title": "Checkbox",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/checkbox.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/checkbox.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
             "rune-kit-core": {
               "default-features": false
             }
@@ -199,6 +251,34 @@
       }
     },
     {
+      "name": "field",
+      "type": "registry:item",
+      "title": "Field",
+      "registryDependencies": [
+        "paulcedrick/runecn/label",
+        "paulcedrick/runecn/separator",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/field.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/field.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "geist",
       "type": "registry:item",
       "title": "Geist, the font of shadcn's Nova style",
@@ -238,6 +318,34 @@
           "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
           "crates": {
             "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "input-group",
+      "type": "registry:item",
+      "title": "Input Group",
+      "registryDependencies": [
+        "paulcedrick/runecn/button",
+        "paulcedrick/runecn/input",
+        "paulcedrick/runecn/textarea",
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/input_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/input_group.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
             "rune-kit-core": {
               "default-features": false
             }
@@ -288,6 +396,57 @@
         "rune": {
           "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
           "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "progress",
+      "type": "registry:item",
+      "title": "Progress",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/progress.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/progress.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:item",
+      "title": "Radio Group and its items",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/radio_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/radio_group.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
             "rune-kit-core": {
               "default-features": false
             }
@@ -372,6 +531,31 @@
       }
     },
     {
+      "name": "slider",
+      "type": "registry:item",
+      "title": "Slider",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/slider.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/slider.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "spinner",
       "type": "registry:item",
       "title": "Spinner",
@@ -397,6 +581,58 @@
       }
     },
     {
+      "name": "switch",
+      "type": "registry:item",
+      "title": "Switch",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/switch.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/switch.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "textarea",
+      "type": "registry:item",
+      "title": "Textarea",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/textarea.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/textarea.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "theme",
       "type": "registry:item",
       "title": "shadcn/ui's tokens, and the Rune `Kit` made from them",
@@ -405,6 +641,58 @@
           "path": "crates/runecn/src/ui/theme.rs",
           "type": "registry:file",
           "target": "~/src/ui/theme.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "toggle",
+      "type": "registry:item",
+      "title": "Toggle",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/toggle.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/toggle.rs"
+        }
+      ],
+      "meta": {
+        "rune": {
+          "rev": "587c2ec8fe121739e8c9bc3b48549c00f2b4f5d0",
+          "crates": {
+            "rune-headless": {},
+            "rune-kit-core": {
+              "default-features": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:item",
+      "title": "Toggle Group and its items",
+      "registryDependencies": [
+        "paulcedrick/runecn/theme",
+        "paulcedrick/runecn/toggle"
+      ],
+      "files": [
+        {
+          "path": "crates/runecn/src/ui/toggle_group.rs",
+          "type": "registry:file",
+          "target": "~/src/ui/toggle_group.rs"
         }
       ],
       "meta": {

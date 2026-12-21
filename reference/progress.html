@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  shadcn's Progress in a browser, laid out like the gallery's page so the two can be diffed.
+
+  The CSS is in gallery.css, because other components' pages use it too. Open with #dark for dark
+  mode.
+-->
+<meta charset="utf-8">
+<title>shadcn Progress reference</title>
+<link rel="stylesheet" href="gallery.css">
+<style>
+.bars { display: flex; flex-direction: column; width: 320px; }
+.side { display: flex; align-items: center; gap: 32px; }
+</style>
+<body>
+<main id="main"></main>
+<script src="gallery.js"></script>
+<script>
+const progress = (at, label, value) => `<div class="progress">
+  ${label ? `<span class="label">${label}</span>` : ""}${value ? `<span class="value">${value}</span>` : ""}
+  <div class="track"><div class="indicator" style="width:${at}%"></div></div></div>`
+const bars = (gap, items) => `<div class="bars" style="gap:${gap}px">${items.join("")}</div>`
+page(
+  section("Values", bars(16, [0, 0, 1, 33, 66, 100].map((at) => progress(at)))),
+  section("With a label and a value", bars(20, [
+    progress(56, "Upload progress", "56%"), progress(56, "Upload progress"), progress(56, "", "56%"),
+    progress(30, "Copying", "3 of 10 files"),
+  ])),
+  section("Live", `<div class="side">${bars(0, [progress(40)])}<button class="btn outline">Add 20</button></div>`),
+)
+</script>

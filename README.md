@@ -4,7 +4,7 @@
 [Rune](https://github.com/anomalyco/rune).
 
 > [!WARNING]
-> **In progress.** This is an early experiment. It has 15 components so far, and APIs will change
+> **In progress.** This is an early experiment. It has 26 components so far, and APIs will change
 > without notice. Rune itself is pre-release.
 
 <picture>
@@ -24,8 +24,8 @@ match the originals.
 | Button: 6 variants, 4 sizes, icons, hover, press, focus, disabled | Done |
 | Badge, Separator, Label, Kbd, Card, Alert, Skeleton, Spinner, Avatar, Aspect Ratio, Empty | Done |
 | Input, Dialog, Select | Done |
-| Other form controls: Checkbox, Switch, Slider and others | Next |
-| Tabs, Collapsible, Accordion, Scroll Area | Planned |
+| Textarea, Field, Checkbox, Switch, Radio Group, Toggle, Toggle Group, Slider, Progress, Button Group, Input Group | Done |
+| Tabs, Collapsible, Accordion, Scroll Area | Next |
 | Other overlays: Popover, Menu, Toast and others | Planned |
 | Larger pieces: Table, Calendar, Sidebar and others | Planned |
 | CLI that copies components into an app | Done, tried on Linux only. [How it works](docs/registry.md) |
@@ -116,6 +116,34 @@ reference/compare.sh button
 
 Writes `target/compare/button-light.png` and `button-dark.png`: shadcn in Chromium, runecn in Rune,
 then the difference. Set `CHROMIUM` if Chromium or Chrome isn't on your `PATH`.
+
+## Checks
+
+GitHub Actions runs two workflows:
+
+| Workflow | When | What |
+| --- | --- | --- |
+| [Check](.github/workflows/check.yml) | Every pull request, and every push to `main` | Formatting and clippy on Linux; all tests on Linux, macOS and Windows |
+| [Newest Rune](.github/workflows/newest-rune.yml) | Daily, or by hand from the Actions tab | All tests on the newest Rune commit, and a new `rune new` app with every component added |
+
+The same checks on your machine:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+**When Newest Rune fails**, the run's summary names the Rune commit and says which side broke:
+
+- **Rune itself failed to build.** There is nothing to fix here. Wait for the next run, or report it to
+  Rune if it lasts.
+- **runecn failed on it.** New users are hitting this now. On a branch, move to that commit with
+  `rune pins sync --rev <commit>`, from Rune's CLI, and `cargo run -p runecn-cli -- build`. Then fix
+  what `cargo test --workspace` shows, and update the commit under [Versions](#versions).
+
+The workflow never changes the pinned commit itself. GitHub turns daily runs off after 60 days without
+activity in the repository; turn them back on from the Actions tab.
 
 ## Versions
 
